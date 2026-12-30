@@ -146,7 +146,7 @@ def narrative(d: dict, num, pct) -> list[tuple[str, str]]:
                 + d["motivo"] + ((" Ressalvas: " + " ".join(d["ressalvas"])) if d["ressalvas"] else "")))
     if p:
         z = f"{n(min(p['zona']))} a {n(max(p['zona']))}" if p.get("zona") else n(p["entrada"])
-        out.append(("Entrada, stop e alvos", f"Região de interesse: {z} ({p['origem'].lower()}). Stop em {n(p['stop'])}. Alvos em {n(p['alvo1'])} e {n(p['alvo2'])}. "
+        out.append(("Entrada, stop e alvos", f"Região de interesse: {z} ({p['origem'][0].lower() + p['origem'][1:]}). Stop em {n(p['stop'])}. Alvos em {n(p['alvo1'])} e {n(p['alvo2'])}. "
                     f"Risco de {pct(p['risco_pct'], sign=False)} do preço de entrada para buscar {num(p['rr1'], 1)}× e {num(p['rr2'], 1)}× esse risco. {p['nota']}"))
     else:
         out.append(("Entrada, stop e alvos", "Não há suporte relevante abaixo do preço para montar um plano com risco definido."))

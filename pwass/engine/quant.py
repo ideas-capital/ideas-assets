@@ -252,11 +252,13 @@ def today(closed: pd.DataFrame, sid: str, p: dict, cfg: dict, sig: pd.DataFrame 
     crit = [{"nome": LABELS[c], "ok": bool(s[c])} for c in sig.columns if c.startswith("c_")]
     ok = sum(x["ok"] for x in crit)
     entry = float(s["limite"]) if np.isfinite(s["limite"]) else price
+    if sid == "B" and not s["sinal"] and np.isfinite(s["topo"]):
+        entry = max(price, float(s["topo"]))  # ainda não rompeu: a entrada seria no rompimento, não no preço de hoje
     lv = levels(entry, float(s["stop"]), float(s["atr"]), p, cfg) if np.isfinite(s["stop"]) else None
     plan = None
     if lv:
         plan = {"entrada": entry, "stop": lv[0], "alvo1": lv[1], "alvo2": lv[2], "risco_pct": (entry - lv[0]) / entry,
-                "rr1": p["alvo1_r"], "rr2": p["alvo2_r"], "zona": sorted((float(s["zona_min"]), float(s["zona_max"])))}
+                "rr1": p["alvo1_r"], "rr2": p["alvo2_r"], "zona": [min(entry, float(s["zona_min"]), float(s["zona_max"])), max(entry, float(s["zona_max"])) if sid == "B" else max(entry, float(s["zona_min"]), float(s["zona_max"]))]}
     miss = [x["nome"].lower() for x in crit if not x["ok"]]
     trend = bool(s["c_tendencia"]) and (sid == "B" or bool(s["c_intermediaria"]))
     if s["sinal"] and lv:

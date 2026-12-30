@@ -2,7 +2,7 @@
 
 30/12/2026, Python 3.12 e 3.13, Linux. Rodar de novo: `pip install -r requirements-dev.txt` e `pytest`.
 
-## Automáticos: 155 passaram, 0 falharam (~20 s, sem rede)
+## Automáticos: 157 passaram, 0 falharam (~20 s, sem rede)
 
 | Área | O que é verificado |
 |---|---|

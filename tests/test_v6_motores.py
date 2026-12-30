@@ -301,3 +301,14 @@ def test_preco_ausente_nao_vira_zero_e_simulacao():
     assert t["sem_preco"] == ["Y"] and t["valor"] == 120
     s = portfolio.simulate(df[df["simbolo"] == "X"], {"Z": (120.0, "ETF", True)})
     assert s.set_index("simbolo").loc["Z", "peso_depois"] == 0.5
+
+
+@pytest.mark.parametrize("sid", ["A", "B"])
+def test_entrada_sempre_dentro_da_regiao_mostrada(sid):
+    n = 0
+    for seed in range(12):
+        t = quant.today(candles(500, seed=seed), sid, CFG[sid], CFG)
+        if t["plano"]:
+            p, n = t["plano"], n + 1
+            assert p["zona"][0] <= p["entrada"] <= p["zona"][1] and p["stop"] < p["entrada"] < p["alvo1"] < p["alvo2"]
+    assert n > 3
