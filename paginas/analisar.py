@@ -1,5 +1,6 @@
 """Analisar ativo: digite o ticker e receba a análise completa."""
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from pwass.ai.openrouter import OpenRouterError
@@ -7,7 +8,7 @@ from pwass.data.assets import InvalidTicker, ref_group
 from pwass.data.history import TFS, DataUnavailable
 from pwass.data.history import get as history_get
 from pwass.services import alerts, analysis, explain, monitor
-from pwass.ui import chart, kit, theme
+from pwass.ui import chart, charts, kit, theme
 from pwass.ui.kit import badge, big, esc, money, num, pct
 
 if (t := st.query_params.get("t")) and st.session_state.get("_qp") != t:
@@ -59,6 +60,9 @@ rel = d["confiabilidade"]
 kit.html(f'<div class="ix-dec" style="--k:var(--{k})"><div><div class="ix-lab">Entrada</div><div class="big">{esc(d["decisao"])}</div><div class="why">{esc(d["motivo"])}</div></div>'
          + kit.meter("Qualidade da oportunidade", d["pontuacao"]["nota"], "não é chance de lucro") + kit.meter("Confiabilidade da análise", rel["nota"], rel["rotulo"].lower()) + "</div>")
 kit.source(kit.data_line(d))
+if ev := d.get("evento"):
+    kit.html(f'<div style="margin:.3rem 0 .6rem;font-size:.9rem">{badge("Balanço", {"trava": "bad", "aviso": "warn"}.get(ev["nivel"], "mute"))} {esc(ev["texto"])}'
+             + (f' <span style="color:var(--muted)">Fonte: {esc(ev["fonte"])}.</span>' if ev["fonte"] else "") + "</div>")
 for w in d["dados"]["avisos"]:
     theme.note(esc(w), warn=True)
 
@@ -214,6 +218,27 @@ with tabs[3]:
                   ("MM de 200 semanas", m(fi["mm200_semanas"]), pct(fi["vs_mm200s"], 0) if fi["vs_mm200s"] else ""), ("MVRV", num(fi.get("mvrv")), "on-chain, CoinMetrics"),
                   ("Preço realizado", m(fi.get("preco_realizado")), "custo médio da rede"), ("Endereços ativos", pct(fi.get("enderecos_30d"), 0), "30 dias contra 1 ano antes"),
                   ("Dominância BTC", pct(fi.get("dominancia_btc"), 0, False), "CoinGecko"), ("Volume diário médio", big(fi["volume_medio"], "USD"), "30 dias, Binance")])
+    elif fv.get("tipo") == "etf":
+        x = fv.get("raiox")
+        if not x:
+            kit.empty(fv.get("raiox_motivo", "Composição indisponível."))
+        else:
+            if x["espelho"]:
+                theme.note(f"Composição do {esc(x['espelho'])}, fundo americano que segue o mesmo índice. A taxa do {esc(d['simbolo'])} não está na fonte: veja a lâmina.")
+            if x["alavancado"]:
+                theme.note("ETF alavancado ou inverso: o ajuste diário corrói o retorno quando o mercado oscila. A carteira abaixo não mostra os derivativos.", warn=True)
+            top = sum(p["peso"] for p in x["posicoes"])
+            kit.grid([("Taxa anual", pct(x["taxa"], 2, False), f"{m(x['taxa'] * 10000)} por ano a cada {m(10000)}" if x["taxa"] else "não informada"),
+                      ("Média da categoria", pct(x["taxa_categoria"], 2, False), x["categoria"] or ""), (f"{len(x['posicoes'])} maiores", pct(top, 0, False) if top else "—", "do patrimônio")])
+            c1, c2 = st.columns(2, gap="large")
+            for col, t, rows in ((c1, "Maiores posições", [[f"<b>{esc(p['simbolo'])}</b>", esc(p["nome"]), pct(p["peso"], 1, False)] for p in x["posicoes"]]),
+                                 (c2, "Setores" if x["setores"] else "Classes", [["", esc(k), pct(v, 1, False)] for k, v in (x["setores"] or x["classes"]).items()])):
+                kit.section(t, box=col)
+                if rows:
+                    kit.html(theme.table([("", ""), ("Nome", "w"), ("Peso", "r")], rows, scroll=False), col)
+                else:
+                    kit.empty("A fonte não publica as posições deste fundo.", col)
+            kit.source(f"Fonte: Yahoo Finance, consultado em {kit.when(x['criado'])}" + (" (última cópia)" if x["vencido"] else "") + ". Só as maiores posições são públicas de graça.")
     elif fv.get("tipo") == "fii":
         kit.section("Indicadores do fundo")
         kit.grid([("P/VP", num(fi["pvp"]), f"cota patrimonial {m(fi['vpc'])}"), ("Dividend yield", pct(fi["dy"], 1, False), "12 meses"), ("Tipo", esc(fi["tipo"]), fv.get("segmento") or ""),
@@ -239,6 +264,18 @@ with tabs[3]:
         if (fv.get("pares") or {}).get("itens"):
             with st.expander("Empresas usadas na comparação"):
                 kit.html(theme.table([("Empresa", ""), ("P/L", "r"), ("P/VP", "r"), ("EV/EBITDA", "r")], [[esc(k), num(v["pl"], 1), num(v["pvp"], 1), num(v["ev_ebitda"], 1)] for k, v in fv["pares"]["itens"].items()], scroll=False))
+    if len(fv.get("historico") or []) >= 3:
+        kit.section("Evolução", f"{fv['historico'][0]['ano']} a {fv['historico'][-1]['ano']}")
+        M = {"Receita": lambda y: y["receita"], "Lucro": lambda y: y["lucro"], "Caixa livre": lambda y: y["cfo"] - y["capex"] if None not in (y["cfo"], y["capex"]) else None,
+             "Margem líquida": lambda y: y["lucro"] / y["receita"] if y["lucro"] is not None and y["receita"] else None}
+        k_ = st.segmented_control("Medida", list(M), default="Receita", label_visibility="collapsed") or "Receita"
+        v_ = [M[k_](y) for y in fv["historico"]]
+        t_ = theme.tokens()
+        f = go.Figure(go.Bar(x=[str(y["ano"]) for y in fv["historico"]], y=v_, marker_color=t_["accent"], text=["" if v is None else pct(v, 0, False) if k_ == "Margem líquida" else big(v, "").strip() for v in v_], textposition="outside", cliponaxis=False))
+        f.update_layout(**{**charts.layout(), "height": 260, "hovermode": "closest"})
+        f.update_yaxes(visible=False)
+        f.update_xaxes(type="category")
+        st.plotly_chart(f, width="stretch")
     if fv.get("limitacoes"):
         kit.section("Limitações desta estimativa")
         kit.bullets(fv["limitacoes"], "warn")

@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from pwass.core import db, log, paths, secrets
+from pwass.data import fundamentals
 from pwass.services import health, notify, scheduler
 from pwass.ui import kit, theme
 from pwass.ui.kit import badge, esc, num
@@ -43,6 +44,8 @@ with t[1]:
                 try:
                     secrets.save(k, v)
                     st.session_state["_ia_ops"] = None
+                    if k == "SEC_USER_AGENT":
+                        fundamentals.clear()
                     st.success("Chave salva.")
                 except (ValueError, OSError) as e:
                     st.error(str(e))

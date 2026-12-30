@@ -1,4 +1,4 @@
-"""Fundamentos num formato único, venham da CVM (Brasil) ou do Yahoo (EUA).
+"""Fundamentos num formato único: CVM (Brasil), SEC (EUA) ou, na falta dela, Yahoo.
 
 Saída: {'fonte','moeda','ref','financeira','acoes','anual':[...],'ttm':{},'balanco':{},'avisos':[]}
 Valores monetários em unidades da moeda; `acoes` já é por ticker negociado (unit considerada).
@@ -11,8 +11,8 @@ import pandas as pd
 
 from pwass.core import db
 from pwass.data import assets as A
-from pwass.data import cvm
-from pwass.data.base import ProviderError
+from pwass.data import cvm, edgar, history
+from pwass.data.base import NeedsKey, ProviderError
 from pwass.data.macro import cached
 from pwass.data.quotes import YAHOO
 
@@ -36,12 +36,76 @@ def get(asset: A.Asset, progress=None) -> dict:
         raise NoFundamentals(f"{asset.cls_label} não tem demonstrativos de empresa.")
     if asset.market == "B3":
         return _brazil(asset, progress)
-    v, _, old = cached(f"fund_{asset.symbol}", 24, lambda: _yahoo(asset), "yahoo")
+    v, _, old = cached(f"fund_{asset.symbol}", 24, lambda: _usa(asset) if asset.market == "EUA" else _yahoo(asset), "sec")
     if old:
         v["avisos"] = v["avisos"] + ["Fundamentos vieram da última cópia salva (fonte indisponível agora)."]
     return v
 
 
+# ------------------------------------------------------------------ EUA
+def after_splits(shares: float, when: str, splits: pd.Series) -> float:
+    """A contagem da SEC é da data da entrega; o preço já vem ajustado por desdobramento posterior."""
+    for f in splits[splits.index > pd.Timestamp(when)]:
+        shares *= f if f > 0 else 1
+    return shares
+
+
+def _usa(asset) -> dict:
+    try:
+        c = edgar.company(asset.yahoo)
+        f = edgar.parse(c["fatos"])
+    except NeedsKey:
+        y = _yahoo(asset)
+        y["avisos"].append("Números do Yahoo, não oficiais. Para usar os da SEC, preencha “SEC EDGAR” em Configurações, aba Chaves.")
+        return y
+    except ProviderError as e:
+        y = _yahoo(asset)
+        y["avisos"].append(f"Números do Yahoo, não oficiais, porque a SEC não serviu aqui ({e}).")
+        return y
+    f = {**f, "fonte": "SEC EDGAR (10-K/10-Q, dados oficiais)", "moeda": "USD", "nome": c["nome"], "setor": c.get("ramo"), "industria": c.get("ramo"), "resumo": "",
+         "financeira": edgar.is_financial(c["sic"])}
+    if f["acoes"]:
+        d = history.load(asset.symbol, "1d")
+        if not d.empty:
+            f["acoes"] = after_splits(f["acoes"], f["acoes_em"], d["Splits"])
+    try:
+        y = _yahoo(asset)
+    except (ProviderError, NoFundamentals):
+        y = None
+    if y:
+        f.update({k: y.get(k) or f[k] for k in ("nome", "setor", "industria", "resumo")})
+        _complete(f, y)
+    return f
+
+
+def _complete(f: dict, y: dict) -> None:
+    """Preenche com o Yahoo só o que a SEC não traz como total único, e diz o que foi. Também acusa divergência."""
+    same = abs((pd.Timestamp(f["ref"]) - pd.Timestamp(y["ref"])).days) <= 10
+    got = []
+    if not f["financeira"] and same:
+        for k, n in (("divida", "Dívida"), ("caixa", "Caixa")):
+            if f["balanco"].get(k) is None and y["balanco"].get(k) is not None:
+                f["balanco"][k] = y["balanco"][k]
+                got.append(n)
+    if not f["financeira"] and same:
+        old = {r["ano"]: r for r in y["anual"]}
+        for k, n in (("ebit", "Lucro operacional"), ("cfo", "Caixa operacional"), ("capex", "Investimentos"), ("da", "Depreciação")):
+            if f["ttm"].get(k) is None and y["ttm"].get(k) is not None:
+                f["ttm"][k] = y["ttm"][k]
+                for r in f["anual"]:  # a série inteira de uma fonte só, para a margem média ser comparável
+                    r[k] = old.get(r["ano"], {}).get(k)
+                got.append(n)
+    if not f["acoes"] and y.get("acoes"):
+        f["acoes"] = y["acoes"]
+        got.append("Número de ações")
+    if got:
+        f["avisos"].append(f"{', '.join(got)}: do Yahoo, porque a SEC não traz um total único.")
+    a, b = f["ttm"].get("receita"), y["ttm"].get("receita")
+    if same and a and b and abs(b / a - 1) > 0.05:
+        f["avisos"].append(f"Divergência: receita de 12 meses {abs(b / a - 1):.0%} {'maior' if b > a else 'menor'} no Yahoo do que na SEC. Vale a da SEC.")
+
+
+# ------------------------------------------------------------------ Brasil
 def _brazil(asset, progress) -> dict:
     warn = []
     try:
@@ -179,4 +243,4 @@ def peers(symbol: str) -> dict | None:
 
 
 def clear() -> None:
-    db.execute("DELETE FROM cache WHERE chave LIKE 'fund_%' OR chave LIKE 'mult_%'")
+    db.execute("DELETE FROM cache WHERE chave LIKE 'fund_%' OR chave LIKE 'mult_%' OR chave LIKE 'justo_%'")

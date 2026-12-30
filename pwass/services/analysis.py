@@ -13,9 +13,9 @@ import pandas as pd
 from pwass.core import db, log
 from pwass.core.paths import ROOT
 from pwass.data import assets as A
-from pwass.data import cvm, fundamentals, history, macro
-from pwass.data.base import ProviderError
-from pwass.engine import decision, fairvalue, mtf, quant, structure
+from pwass.data import cvm, earnings, etf, fundamentals, history, macro
+from pwass.data.base import NotFound, ProviderError
+from pwass.engine import decision, events, fairvalue, mtf, quant, structure
 from pwass.engine import indicators as I
 
 
@@ -93,7 +93,11 @@ def fair_value(h: history.History, progress=None) -> dict:
             r = fairvalue.fii(f, price, div12, ndiv, rates("BRL")["real"])
             return {**r, "div_anual": hist_div}
         if a.cls == "etf":
-            return {**base, "motivo": "ETF é uma cesta: não existe preço justo próprio. O preço acompanha os ativos do índice; avalie o índice e a taxa.",
+            try:
+                x = {"raiox": etf.get(a)}
+            except ProviderError as e:
+                x = {"raiox_motivo": str(e), "raiox_falhou": not isinstance(e, NotFound)}
+            return {**base, **x, "motivo": "ETF é uma cesta: não existe preço justo próprio. O preço acompanha os ativos do índice; avalie o índice e a taxa.",
                     "indicadores": {"dy": div12 / price if div12 else None}}
         if a.cls in ("indice", "cambio", "fundo"):
             return {**base, "motivo": f"{a.cls_label}: não há modelo de preço justo aplicável."}
@@ -108,6 +112,7 @@ def fair_value(h: history.History, progress=None) -> dict:
                 own.append(float(c.iloc[-1]) / (y["lucro"] / f["acoes"]))
         r = fairvalue.stock(f, price, rates(f["moeda"]), b, fundamentals.peers(a.symbol), own, cfg, div12)
         r.update({"div_anual": hist_div, "nome": f.get("nome"), "resumo": f.get("resumo"), "setor": f.get("setor") or a.sector, "financeira": f["financeira"],
+                  "historico": [{k: y.get(k) for k in ("ano", "receita", "ebit", "lucro", "cfo", "capex")} for y in f["anual"]],
                   "anual": [{k: y.get(k) for k in ("ano", "receita", "ebit", "lucro", "cfo", "capex", "pl")} for y in f["anual"][-6:]]})
         return r
     except fundamentals.NoFundamentals as e:
@@ -129,6 +134,8 @@ def _fair_cached(h, mode: str, progress=None) -> dict | None:
     if mode == "cache" and not hit:
         return None
     v = fair_value(h, progress)
+    if v.get("raiox_falhou"):
+        return v
     if v.get("disponivel") or v.get("tipo") == "cripto" or "indisponível" not in v.get("motivo", ""):
         db.cache_put(key, v, "fairvalue")
     return v
@@ -225,6 +232,8 @@ def analyze(ticker, *, intraday: bool = True, fair: str = "novo", check: bool = 
          "vol": structure.vol_regime(d, a.ppy), "A": strat["A"], "B": strat["B"], "validacao": {k: v["situacao"] for k, v in val.items()},
          "justo": fv, "vol_rel": decision.nan_none(ind["vol_rel"]), "posicao": position,
          "conferencia": None if not chk or chk[0]["ok"] is None else chk[0]["ok"]}
+    ag = earnings.get(a)
+    x["evento"] = None if ag is False else events.balanco(ag, earnings.today(a), a.market)
     dec = decision.decide(x)
     prev = float(h.df["Close"].iloc[-2])
     label, kind = h.freshness
@@ -238,7 +247,7 @@ def analyze(ticker, *, intraday: bool = True, fair: str = "novo", check: bool = 
                       "sinal_em": f"{d.index[-1]:%Y-%m-%d}", "cotado_em": _quoted(a), "avisos": notes, "conferencia": chk or []},
             "indicadores": {k: decision.nan_none(v) for k, v in ind.items()}, **{k: x[k] for k in ("qualidade", "mtf", "estrutura", "niveis", "candles", "vol")},
             "rompimentos": structure.breakouts(d), "fibonacci": structure.fibonacci(d), "liquidez": structure.liquidity_zones(d),
-            "A": strat["A"], "B": strat["B"], "validacao": x["validacao"], "backtest_ativo": own, "justo": fv, "contexto": historical_context(d),
+            "A": strat["A"], "B": strat["B"], "validacao": x["validacao"], "backtest_ativo": own, "justo": fv, "evento": x["evento"], "contexto": historical_context(d),
             "criado": datetime.now(timezone.utc).isoformat(timespec="seconds"), **dec}
     if save:
         store(data)

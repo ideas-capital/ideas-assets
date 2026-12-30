@@ -25,7 +25,8 @@ def isolado(tmp_path, monkeypatch):
         raise ConnectionError("sem internet (teste)")
     monkeypatch.setattr(yf.Ticker, "history", yoff)
     monkeypatch.setattr(yf, "download", yoff)
-    monkeypatch.setattr(yf.Ticker, "info", property(yoff))
+    for p in ("info", "calendar", "funds_data"):
+        monkeypatch.setattr(yf.Ticker, p, property(yoff))
     from types import SimpleNamespace
 
     from pwass.data import brasil

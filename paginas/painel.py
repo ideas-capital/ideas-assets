@@ -1,4 +1,6 @@
 """Dashboard: mercados, juros, oportunidades, carteira e alertas numa tela."""
+from datetime import date
+
 import streamlit as st
 
 from pwass.data import calendar, history, macro
@@ -92,6 +94,10 @@ with left:
         if c2.button("Abrir análise", width="stretch"):
             kit.open_asset(s)
         kit.source(f"Última varredura: {kit.when(max(r['varrido'] for r in rs))}.")
+    prox = sorted((r for r in rs if (r.get("evento") or {}).get("data") and r["evento"]["data"] >= str(date.today())), key=lambda r: r["evento"]["data"])[:5]
+    if prox:
+        kit.section("Próximos balanços", "da sua lista")
+        kit.rows([(esc(r["simbolo"]), f"{date.fromisoformat(r['evento']['data']):%d/%m/%Y}" + (" (estimada)" if r["evento"]["estimada"] else "")) for r in prox])
 # ------------------------------------------------------------------ carteira e alertas
 with right:
     kit.section("Carteira")

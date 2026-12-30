@@ -154,7 +154,7 @@ def test_ia_numero_inventado_e_apontado_e_carteira_nao_vaza():
 
 def test_painel_de_saude_com_tudo_fora():
     r = health.test_all()
-    assert len(r) == 12 and "ok" not in r.values() and all(x["erro"] for x in health.panel() if x["estado"] == "falha")
+    assert len(r) == 13 and "ok" not in r.values() and all(x["erro"] for x in health.panel() if x["estado"] == "falha")
 
 
 # ------------------------------------------------------------------ telas

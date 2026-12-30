@@ -1,0 +1,5 @@
+# Trava de balanço: filtro de RISCO, fora das regras das estratégias (não entra no backtest).
+# Contagem em dias úteis até a data do resultado.
+trava_pregoes: 3      # data confirmada: a até N dias úteis, sinal de compra vira AGUARDAR
+trava_estimada: 5     # data só estimada pode adiantar: folga maior
+aviso_pregoes: 10     # até N dias úteis: vira ressalva (no máximo COMPRA PARCIAL)

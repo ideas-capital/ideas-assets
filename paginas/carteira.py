@@ -56,6 +56,19 @@ with tabs[0]:
         if warn:
             kit.section("Acima dos limites")
             kit.bullets(warn, "warn")
+    xr = wallet.xray(S)
+    if xr:
+        kit.section("O que você tem dentro de ETFs", "direto + por dentro dos fundos")
+        if xr["linhas"]:
+            kit.html(theme.table([("Empresa", ""), ("Direto", "r"), ("Via ETFs", "r"), ("Total da carteira", "r"), ("Onde", "w")],
+                                 [[f"<b>{esc(r['simbolo'])}</b>", pct(r["direto"], 1, False), pct(r["via"], 1, False), pct(r["total"], 1, False), esc(", ".join(r["etfs"]))] for r in xr["linhas"][:12]], scroll=False))
+            over = [f"{r['simbolo']} soma {pct(r['total'], 0, False)} da carteira contando os ETFs, acima do seu limite de {pct(lim['max_ativo'], 0, False)}." for r in xr["linhas"] if r["direto"] <= lim["max_ativo"] < r["total"]]
+            if over:
+                kit.bullets(over, "warn")
+        same = [f"{a} e {b} têm pelo menos {pct(v, 0, False)} em comum." for a, b, v in xr["pares"]]
+        if same:
+            kit.bullets(same)
+        kit.source("Valores mínimos: só as ~10 maiores posições de cada ETF são públicas de graça." + (f" Sem composição: {', '.join(xr['sem'])}." if xr["sem"] else ""))
     pend = wallet.received_dividends(S["ops"]) if S["ops"] else []
     if pend:
         with st.expander(f"{len(pend)} provento(s) encontrado(s) e ainda não lançado(s)"):

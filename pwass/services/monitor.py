@@ -89,7 +89,7 @@ def row(d: dict) -> dict:
             "veredito": f.get("veredito"), "suporte": next(({"min": x["min"], "max": x["max"]} for x in d["niveis"] if x["tipo"] == "suporte"), None),
             "resistencia": next(({"min": x["min"], "max": x["max"]} for x in d["niveis"] if x["tipo"] == "resistencia"), None),
             "candle": d["dados"]["sinal_em"], "fechamento": d.get("fechamento"), "estado": d["dados"]["estado"], "bloqueado": bool(d["bloqueios"]),
-            "criado": d["criado"]}
+            "evento": d.get("evento"), "criado": d["criado"]}
 
 
 ORDEM = {"COMPRA": 0, "COMPRA PARCIAL": 1, "AGUARDAR": 2, "NÃO COMPRAR": 3}

@@ -7,8 +7,10 @@ import pandas as pd
 
 from pwass.core import db
 from pwass.data import assets as A
-from pwass.data import history, macro
+from pwass.data import etf, history, macro
+from pwass.data.base import ProviderError
 from pwass.engine import portfolio as P
+from pwass.engine import xray as X
 
 TIPOS = {"COMPRA": "Compra", "VENDA": "Venda", "PROVENTO": "Provento", "DESDOBRAMENTO": "Desdobramento/grupamento"}
 
@@ -193,3 +195,21 @@ def _later(h: pd.DataFrame, d) -> float:
     """O provento da fonte já vem dividido pelos desdobramentos posteriores; isto desfaz o ajuste."""
     s = h["Splits"][(h.index > d) & (h["Splits"] > 0)]
     return float(s.prod()) if len(s) else 1.0
+
+
+def xray(snap: dict) -> dict | None:
+    """Empresas dentro dos ETFs da carteira somadas às posições diretas. None se não há ETF."""
+    df = snap["tabela"]
+    etfs = [s for s in df["simbolo"] if _asset(s).cls == "etf"] if not df.empty else []
+    if not etfs:
+        return None
+    H, info, miss = {}, {}, {}
+    for s in etfs:
+        try:
+            info[s] = etf.get(_asset(s))
+            H[s] = {p["simbolo"]: p["peso"] for p in info[s]["posicoes"]}
+        except ProviderError as e:
+            miss[s] = str(e)
+    k = list(H)
+    pairs = [(a, b, X.overlap(H[a], H[b])) for i, a in enumerate(k) for b in k[i + 1:]]
+    return {"linhas": [r for r in X.exposure(dict(zip(df["simbolo"], df["peso"])), H) if r["via"] > 0], "pares": [p for p in pairs if p[2]], "etfs": info, "sem": miss}

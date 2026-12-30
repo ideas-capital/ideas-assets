@@ -48,10 +48,11 @@ def _strategy_plan(st: dict, levels: list[dict]) -> dict:
 
 def decide(x: dict) -> dict:
     """x: preco, atr, rsi, ema20, mm200, qualidade(score,stale,low_liq), mtf, estrutura, niveis, candles, vol,
-    A, B (quant.today), validacao {'A','B'}, justo (fairvalue ou None), posicao (carteira ou None)."""
+    evento (events.balanco ou None), A, B (quant.today), validacao {'A','B'}, justo (fairvalue ou None), posicao (carteira ou None)."""
     p, a = x["preco"], x["atr"]
     A, B, val = x["A"], x["B"], x["validacao"]
     mtf, est, fv = x["mtf"], x["estrutura"], x.get("justo") or {}
+    ev = x.get("evento") or {}
     ext = (p - x["ema20"]) / a if a and a > 0 and x["ema20"] == x["ema20"] else 0.0
     below200 = x["mm200"] == x["mm200"] and p < x["mm200"]
 
@@ -113,9 +114,14 @@ def decide(x: dict) -> dict:
             caveat.append("Qualidade dos dados apenas média.")
         if x["vol"].get("regime") == "elevada":
             caveat.append("Volatilidade elevada.")
+        if ev.get("nivel") == "aviso":
+            caveat.append(ev["texto"])
 
+    wait = bool(live) and ev.get("nivel") == "trava"
     if block:
         dec, why = NAO, block[0]
+    elif wait:
+        dec, why = AGUARDAR, f"Há sinal, mas é melhor esperar o resultado. {ev['texto']}"
     elif live and not caveat:
         dec, why = COMPRA, f"Critérios da Estratégia {live[0]['id']} atendidos, tendência alinhada e risco controlado."
     elif live and len(caveat) <= 3:
@@ -155,6 +161,10 @@ def decide(x: dict) -> dict:
         risks.append(f"Resistência em {br(res[0]['min'])} a {br(res[0]['max'])} ({pc(res[0]['dist'], 1, True)}).")
     if fv.get("disponivel") and fv["veredito"] in ("CARO", "MUITO CARO"):
         risks.append("Preço acima do valor justo estimado.")
+    if ev.get("nivel") in ("trava", "aviso"):
+        risks.append(f"{ev['texto']} O resultado pode abrir um gap que passa direto pelo stop.")
+    elif ev.get("nivel") == "sem_data":
+        risks.append(ev["texto"])
     if x.get("cripto"):
         risks.append("Cripto negocia 24 h: gaps de liquidez e movimentos fortes no fim de semana.")
     if not risks:
@@ -176,6 +186,7 @@ def decide(x: dict) -> dict:
         plan["dist_entrada"] = plan["entrada"] / p - 1
         plan["valido"] = dec in (COMPRA, PARCIAL)
         plan["nota"] = ("Plano ativo." if plan["valido"] else
+                        "Plano suspenso até sair o balanço; depois, refaça a análise." if wait and not block else
                         "Plano hipotético, contra a tendência: só faz sentido se a leitura mudar." if block else
                         "Plano condicional: só vale se o preço chegar à região E houver confirmação.")
     return {"decisao": dec, "motivo": why, "bloqueios": block, "ressalvas": caveat, "conflitos": conflict, "saida": out, "motivo_saida": why_out,

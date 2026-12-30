@@ -2,12 +2,12 @@
 from __future__ import annotations
 
 from pwass.core import db, secrets
-from pwass.data import cvm, macro, quotes
+from pwass.data import cvm, edgar, macro, quotes
 from pwass.data.base import NeedsKey, NotFound
 
 
 def providers() -> list:
-    return [*quotes.QUOTE.values(), cvm.P, *macro.PROVIDERS.values()]
+    return [*quotes.QUOTE.values(), cvm.P, edgar.SEC, *macro.PROVIDERS.values()]
 
 
 def panel() -> list[dict]:

@@ -14,6 +14,7 @@ TIPOS = {
     "rsi_acima": ("RSI acima de", True), "rsi_abaixo": ("RSI abaixo de", True),
     "zona_fundamentos": ("Chegar perto da zona de compra fundamentalista", False), "muda_tendencia": ("Mudança de tendência", False),
     "muda_avaliacao": ("Mudança na avaliação", False), "estrategia": ("Estratégia A ou B em formação ou com sinal", False),
+    "balanco": ("Balanço nos próximos dias", False),
 }
 
 
@@ -72,6 +73,9 @@ def check(tipo: str, valor, r: dict, old: dict | None) -> str | None:
             return None
         where = "está dentro ou abaixo" if p <= z[1] else "está a menos de 3%"
         return f"{s} em {_br(p)} {where} da zona de compra fundamentalista ({_br(z[0])} a {_br(z[1])}). {_ctx(r)}"
+    if tipo == "balanco":
+        e = r.get("evento") or {}
+        return f"{s}: {e['texto'][0].lower() + e['texto'][1:]} {_ctx(r)}" if e.get("nivel") in ("trava", "aviso") else None
     if not old:
         return None  # os demais comparam com a varredura anterior
     if tipo == "rompe_resistencia":
@@ -134,7 +138,7 @@ def evaluate(rows: list[dict]) -> int:
         for a in by.get(s, []):
             est = json.loads(a["estado"]) if a["estado"] else {}
             msg = check(a["tipo"], a["parametro"], r, old)
-            level = a["tipo"].startswith(("preco", "rsi", "zona"))
+            level = a["tipo"].startswith(("preco", "rsi", "zona", "balanco"))
             if msg and not (level and est.get("dentro")):  # nível só dispara ao ENTRAR na condição
                 n += fire(s, a["tipo"], msg, r["preco"], f"{a['id']}-{r['criado']}", a["id"])
                 if not a["repetir"]:
@@ -147,6 +151,9 @@ def evaluate(rows: list[dict]) -> int:
                 if msg:
                     n += fire(s, t, msg, r["preco"], f"auto-{t}-{s}-{r['candle']}-{r['A']}-{r['B']}-{r['decisao']}")
         p = pos.get(s)
+        e = r.get("evento") or {}
+        if auto and p and e.get("nivel") == "trava":
+            n += fire(s, "balanco", f"Você tem {s}: {e['texto'][0].lower() + e['texto'][1:]} O resultado pode abrir um gap que passa direto pelo stop.", r["preco"], f"balanco-{s}-{e['data']}")
         if p and p["stop"] and r["preco"] <= p["stop"]:
             n += fire(s, "stop", f"{s} em {_br(r['preco'])} atingiu o stop da sua posição ({_br(p['stop'])}). O app não envia ordens: a decisão é sua.",
                       r["preco"], f"stop-{s}-{p['stop']}-{p['inicio']}")
