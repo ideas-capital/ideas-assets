@@ -197,7 +197,12 @@ PESSOAIS = ("operacoes", "patrimonio", "metas", "alertas", "alertas_hist", "moni
 
 def backup(dest: Path | None = None, label: str = "manual") -> Path:
     """Cópia consistente do banco, mesmo com o app em uso (API de backup do SQLite)."""
-    dest = dest or paths.backup_dir() / f"ideas-{label}-{datetime.now():%Y%m%d-%H%M%S}.db"
+    if dest is None:
+        base, n = f"ideas-{label}-{datetime.now():%Y%m%d-%H%M%S}", 0
+        dest = paths.backup_dir() / f"{base}.db"
+        while dest.exists():  # nunca sobrescreve um backup existente
+            n += 1
+            dest = paths.backup_dir() / f"{base}-{n}.db"
     with connect() as src:
         out = sqlite3.connect(dest)
         try:

@@ -34,7 +34,7 @@ def _periods_per_year(s: pd.Series) -> int:
     """Cripto negocia todos os dias (365); bolsa ~252 pregões."""
     if len(s) < 30:
         return 252
-    weekend = (s.index[-120:].dayofweek >= 5).mean()
+    weekend = (s.index[-120:].day_of_week >= 5).mean()
     return 365 if weekend > 0.1 else 252
 
 

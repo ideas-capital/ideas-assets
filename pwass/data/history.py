@@ -128,7 +128,7 @@ def fresh(asset, tf: str, updated: datetime, now: datetime | None = None) -> boo
 
 # ------------------------------------------------------------------ atualização
 def _same_scale(old: pd.DataFrame, new: pd.DataFrame, tol: float) -> bool:
-    j = old[["Close"]].join(new[["Close"]], how="inner", rsuffix="_n").iloc[:-1]
+    j = pd.concat([old["Close"], new["Close"].rename("Close_n")], axis=1, join="inner").iloc[:-1]
     return not j.empty and float((j["Close_n"] / j["Close"] - 1).abs().max()) <= tol
 
 
@@ -149,6 +149,10 @@ def _update(asset, tf: str, old: pd.DataFrame, meta: dict | None) -> tuple[str, 
             if new.empty:
                 raise ProviderError(f"{p.name}: resposta sem candles válidos")
             if incremental:
+                good = old.index[(old["Volume"] > 0) & (old["Fonte"] == p.id)]
+                known = pd.DatetimeIndex([pd.Timestamp(x) for x in m.get("reconstruido") or []]).intersection(good)
+                if len(known):  # já temos o candle verdadeiro desse dia: não troca pelo reconstruído
+                    new, m = new.drop(known), {**m, "reconstruido": []}
                 if new["Splits"].iloc[-15:].any() or not _same_scale(old, new, 0.003):
                     new, m = p.bars(asset, tf, None)  # desdobramento muda todo o passado: baixa de novo
                     new, _ = quality.clean(new, daily=tf == "1d")
@@ -193,7 +197,8 @@ def get(ticker, tf: str = "1d", refresh: bool = True, force: bool = False) -> Hi
     with _locks[(asset.symbol, base_tf)]:  # duas telas pedindo o mesmo ativo = uma requisição
         old, meta = load(asset.symbol, base_tf), _meta(asset.symbol, base_tf)
         notes, offline, used = [], False, None
-        if refresh and (force or meta is None or old.empty or not fresh(asset, base_tf, meta["atualizado"])):
+        redo = bool(meta and meta["meta"].get("reconstruido")) and datetime.now(timezone.utc) - meta["atualizado"] > timedelta(minutes=30)
+        if refresh and (force or meta is None or old.empty or redo or not fresh(asset, base_tf, meta["atualizado"])):
             try:
                 used, m, notes = _update(asset, base_tf, old, meta)
                 if base_tf == "1d":
@@ -209,6 +214,9 @@ def get(ticker, tf: str = "1d", refresh: bool = True, force: bool = False) -> Hi
             old, meta = load(asset.symbol, base_tf), _meta(asset.symbol, base_tf)
         if old.empty:
             raise DataUnavailable(f"{asset.symbol} ainda não foi baixado.")
+    if meta["meta"].get("reconstruido"):
+        x = meta["meta"]["reconstruido"][-1]
+        notes = [*notes, f"O candle de {x[8:]}/{x[5:7]} foi montado com os candles de 1 h: a fonte ainda não publicou o diário definitivo. O volume pode estar menor que o oficial."]
     df, fixed = quality.clean(old.drop(columns="Fonte"), daily=base_tf == "1d")
     if not refresh and not fresh(asset, base_tf, meta["atualizado"]):
         offline = offline or (datetime.now(timezone.utc) - meta["atualizado"]) > timedelta(days=2)

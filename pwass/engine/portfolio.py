@@ -116,7 +116,7 @@ def history_curve(ops: list[dict], closes: dict[str, pd.Series], fx: dict[str, p
         c = closes[s].reindex(idx.union(closes[s].index)).ffill().reindex(idx)
         f = fx[s].reindex(idx.union(fx[s].index)).ffill().bfill().reindex(idx)
         q = pd.Series(0.0, idx)
-        sp = splits.get(s, pd.Series(dtype=float))
+        sp = splits.get(s, pd.Series(dtype=float, index=pd.DatetimeIndex([])))
         for o in (x for x in ops if x["simbolo"] == s):
             d = idx[min(idx.searchsorted(pd.Timestamp(o["data"])), len(idx) - 1)]
             later = sp[(sp.index > pd.Timestamp(o["data"])) & (sp > 0)]

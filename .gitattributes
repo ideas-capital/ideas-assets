@@ -1,0 +1,3 @@
+*.bat text eol=crlf
+*.sh text eol=lf
+pwass/ui/static/lightweight-charts.js -diff linguist-vendored

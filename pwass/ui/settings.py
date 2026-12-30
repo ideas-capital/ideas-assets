@@ -1,10 +1,7 @@
 """Configurações do usuário (barra lateral) e chamada segura à IA.
 
-Segurança das chaves (OpenRouter e Google AI Studio):
-- No seu computador: defina OPENROUTER_API_KEY e/ou GEMINI_API_KEY.
-- Na nuvem (uso pessoal): guarde as chaves em Settings → Secrets e ligue
-  PWASS_USAR_CHAVE_DO_SERVIDOR = true.
-- Também dá para colar a chave na barra lateral: fica só na sessão do navegador.
+As chaves são lidas da sessão, das variáveis de ambiente ou de .streamlit/secrets.toml
+(tela Configurações). Nenhuma é obrigatória e nenhuma vai para o git nem para o backup.
 """
 from __future__ import annotations
 
@@ -13,6 +10,7 @@ import os
 import streamlit as st
 
 from pwass.ai import openrouter
+from pwass.core import secrets
 from pwass.ui import cache
 
 DEFAULT_SEC_UA = "PWASS app pessoal contato@exemplo.com"
@@ -37,9 +35,7 @@ def api_key(provider: str = "openrouter") -> str | None:
         return st.session_state[SESSION_KEYS[provider]]
     if os.getenv(env):
         return os.environ[env]
-    if str(_secret("PWASS_USAR_CHAVE_DO_SERVIDOR", "false")).lower() == "true":
-        return _secret(env)
-    return None
+    return secrets.get(env)  # .streamlit/secrets.toml, gravado pela tela Configurações
 
 
 def any_ai() -> bool:

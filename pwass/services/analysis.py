@@ -69,7 +69,7 @@ def fair_value(h: history.History, progress=None) -> dict:
     d = h.df["Dividends"]
     last12 = d[d.index > h.df.index[-1] - pd.Timedelta(days=365)]
     div12, ndiv = float(last12.sum()), int((last12 > 0).sum())
-    hist_div = {int(y): float(v) for y, v in d.groupby(d.index.year).sum().tail(7).items()}
+    hist_div = {str(y): float(v) for y, v in d.groupby(d.index.year).sum().tail(7).items()}
     try:
         if a.is_crypto:
             on = glob = None

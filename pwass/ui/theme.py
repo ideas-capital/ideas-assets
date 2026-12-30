@@ -13,20 +13,23 @@ import math
 import streamlit as st
 
 TOKENS = {
-    "dark": {"bg": "#0B0E14", "panel": "#121620", "panel2": "#171C28", "border": "#232A38",
-             "text": "#D1D4DC", "muted": "#8A93A6", "up": "#26A69A", "down": "#EF5350",
-             "accent": "#2962FF", "accent2": "#22D3EE", "warn": "#F0B90B", "grid": "#1A2030"},
-    "light": {"bg": "#F5F6F9", "panel": "#FFFFFF", "panel2": "#F0F2F7", "border": "#E0E3EB",
-              "text": "#131722", "muted": "#6A7187", "up": "#089981", "down": "#F23645",
-              "accent": "#2962FF", "accent2": "#0891B2", "warn": "#B7791F", "grid": "#EEF0F4"},
+    "dark": {"bg": "#0B1019", "panel": "#111927", "panel2": "#182236", "border": "#243047",
+             "text": "#E8EDF5", "muted": "#94A3B8", "up": "#22B07D", "down": "#F0616D",
+             "accent": "#5B8DEF", "accent2": "#5B8DEF", "warn": "#E3A93C", "grid": "#172133"},
+    "light": {"bg": "#F5F7FA", "panel": "#FFFFFF", "panel2": "#EEF2F7", "border": "#DCE3EC",
+              "text": "#172033", "muted": "#586579", "up": "#0A7F56", "down": "#C92A3B",
+              "accent": "#2459C7", "accent2": "#2459C7", "warn": "#94610A", "grid": "#EDF1F6"},
 }
+# Cores fixas das séries nos dois temas (gráfico e legendas)
+SERIES = {"mm20": "#4C9BE8", "mm50": "#E08A3C", "mm200": "#A877E0", "bb": "#7C8AA0", "rsi": "#A877E0"}
 
 
 def mode() -> str:
     """Tema atual: o da sessão ou, na primeira carga, o que o servidor já está usando."""
     if "tema" not in st.session_state:
         try:
-            st.session_state["tema"] = "light" if st._config.get_option("theme.base") == "light" else "dark"
+            from pwass.core import db
+            st.session_state["tema"] = "light" if db.get_config("tema", "dark") == "light" else "dark"
         except Exception:  # noqa: BLE001
             st.session_state["tema"] = "dark"
     return st.session_state["tema"]
@@ -50,7 +53,9 @@ def apply_theme() -> None:
 
 
 def set_mode(new: str) -> None:
+    from pwass.core import db
     st.session_state["tema"] = new
+    db.set_config("tema", new)
     apply_theme()
 
 
@@ -88,7 +93,7 @@ h1,h2,h3,h4 {{letter-spacing:-.01em;}}
 .pw-foot {{color:var(--muted);font-size:.75rem;margin-top:2rem;border-top:1px solid var(--border);padding-top:.7rem;}}
 /* ---------- Terminal ---------- */
 .ic-brand {{line-height:1;margin:.2rem 0 1.1rem 0;}}
-.ic-brand .logo {{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+.ic-brand .logo {{width:34px;height:34px;border-radius:8px;background:var(--accent);
   display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.85rem;margin-right:.55rem;vertical-align:middle;}}
 .ic-brand .name {{font-weight:800;font-size:1.32rem;letter-spacing:.02em;color:var(--text);vertical-align:middle;}}
 .ic-brand .sub {{display:block;color:var(--accent2);font-size:1.05rem;font-weight:500;margin:.05rem 0 0 2.6rem;}}
@@ -118,6 +123,47 @@ h1,h2,h3,h4 {{letter-spacing:-.01em;}}
 .ic-scroll {{max-height:560px;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--panel);}}
 .ic-alert {{padding:6px 0;border-bottom:1px solid var(--border);font-size:.85rem;}}
 div[data-testid="stPopover"] button {{border-radius:8px;}}
+/* ---------- v6 ---------- */
+html, body, [class*="st-"] {{font-feature-settings:"tnum" 1,"cv11" 1;}}
+.block-container {{max-width:1440px;padding:1.8rem 2.6rem 2.5rem 2.6rem;}}
+[data-testid="stVerticalBlock"] {{gap:.7rem;}}
+.ix-h {{display:flex;align-items:baseline;gap:.9rem;flex-wrap:wrap;margin:0 0 .15rem 0;}}
+.ix-h h1 {{font-size:1.5rem;font-weight:650;margin:0;padding:0;letter-spacing:-.015em;}}
+.ix-h .s {{color:var(--muted);font-size:.9rem;}}
+.ix-sec {{font-size:1.02rem;font-weight:620;margin:1.1rem 0 0 0;color:var(--text);}}
+.ix-sec small {{font-weight:400;color:var(--muted);font-size:.82rem;margin-left:.5rem;}}
+.ix-src {{color:var(--muted);font-size:.78rem;margin:0;line-height:1.5;}}
+.ix-asset {{display:flex;align-items:flex-end;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;padding:.3rem 0 .7rem 0;}}
+.ix-asset .tk {{font-size:1.9rem;font-weight:700;letter-spacing:-.02em;line-height:1.1;}}
+.ix-asset .nm {{color:var(--muted);font-size:.88rem;margin-top:.15rem;max-width:560px;}}
+.ix-asset .px {{font-size:1.9rem;font-weight:650;letter-spacing:-.02em;line-height:1.1;text-align:right;}}
+.ix-asset .ch {{font-size:.92rem;text-align:right;margin-top:.15rem;}}
+.ix-dec {{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--k);border-radius:8px;padding:16px 20px;
+  display:grid;grid-template-columns:minmax(240px,1.5fr) 1fr 1fr;gap:20px;align-items:center;}}
+.ix-dec .big {{font-size:1.65rem;font-weight:720;color:var(--k);letter-spacing:-.01em;line-height:1.15;}}
+.ix-dec .why {{font-size:.93rem;margin-top:.35rem;line-height:1.5;}}
+.ix-lab {{font-size:.78rem;color:var(--muted);margin-bottom:.15rem;}}
+.ix-meter .n {{font-size:1.35rem;font-weight:650;}} .ix-meter .n small {{font-size:.8rem;color:var(--muted);font-weight:400;}}
+.ix-bar {{height:5px;background:var(--panel2);border-radius:3px;margin-top:.4rem;overflow:hidden;}} .ix-bar i {{display:block;height:100%;background:var(--accent);border-radius:3px;}}
+.ix-grid {{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;}}
+.ix-grid > div {{box-shadow:0 0 0 .5px var(--border);padding:11px 14px;min-width:0;}}
+.ix-grid .v {{font-size:1.08rem;font-weight:620;}} .ix-grid .c {{font-size:.78rem;color:var(--muted);margin-top:.1rem;}}
+.ix-row {{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.88rem;}}
+.ix-row:last-child {{border-bottom:0;}} .ix-row span:first-child {{color:var(--muted);}} .ix-row span:last-child {{text-align:right;}}
+.ix-qa {{padding:.7rem 0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:190px 1fr;gap:16px;font-size:.92rem;line-height:1.55;}}
+.ix-qa b {{font-weight:600;}} .ix-qa:last-child {{border-bottom:0;}}
+.ix-list {{margin:0 !important;padding:0 !important;list-style:none;font-size:.9rem;}} .ix-list li {{padding:5px 0 5px 20px;position:relative;line-height:1.5;}}
+.ix-list li::before {{content:"";position:absolute;left:3px;top:.85em;width:7px;height:7px;border-radius:50%;background:var(--c,var(--muted));}}
+.ix-mk {{display:grid;grid-template-columns:minmax(0,1.3fr) 72px minmax(0,1fr) 62px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:.88rem;}}
+.ix-mk:last-child {{border-bottom:0;}} .ix-mk svg {{width:72px;height:22px;}} .ix-mk .r {{text-align:right;}}
+.ix-empty {{border:1px dashed var(--border);border-radius:8px;padding:18px 20px;color:var(--muted);font-size:.92rem;line-height:1.55;}}
+.pw-badge {{border-radius:5px;font-weight:620;}}
+.ic-scroll,.ic-panel {{border-radius:8px;}} .ic-table th {{text-transform:none;letter-spacing:0;font-size:.78rem;}}
+.ic-sec {{text-transform:none;letter-spacing:0;font-size:.78rem;}}
+.ic-table td {{white-space:normal;}} .ic-table td.r {{white-space:nowrap;}} .ic-table th {{white-space:normal;vertical-align:bottom;}} .ic-table td.w {{line-height:1.45;min-width:150px;}}
+.ix-st {{display:flex;flex-direction:column;gap:4px;align-items:flex-start;}} .pw-foot {{margin-top:1.2rem;}}
+.ix-mk img {{width:72px;height:22px;display:block;}}
+@media (max-width:820px) {{.ix-dec {{grid-template-columns:1fr;gap:12px;}} .ix-qa {{grid-template-columns:1fr;gap:2px;}} .ix-asset .px,.ix-asset .ch {{text-align:left;}}}}
 </style>""", unsafe_allow_html=True)
 
 
@@ -133,6 +179,8 @@ def esc(s) -> str:
 def pct(x, digits: int = 1, sign: bool = True) -> str:
     if _isnan(x):
         return "—"
+    if round(abs(x) * 100, digits) == 0:
+        x = 0.0  # evita "-0,0%"
     return (f"{x * 100:+.{digits}f}%" if sign else f"{x * 100:.{digits}f}%").replace(".", ",")
 
 
@@ -205,17 +253,28 @@ def sparkline(values, color: str | None = None, w: int = 160, h: int = 30) -> st
             f'stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>')
 
 
+def spark_img(values, w: int = 72, h: int = 22) -> str:
+    """Mini gráfico como imagem: st.html remove SVG embutido, mas aceita data URI."""
+    from urllib.parse import quote
+    v = [float(x) for x in values if not _isnan(x)]
+    if len(v) < 2:
+        return "<span></span>"
+    t = tokens()
+    svg = sparkline(v, t["up"] if v[-1] >= v[0] else t["down"], w, h).replace("<svg ", f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" ')
+    return f'<img alt="" src="data:image/svg+xml,{quote(svg)}">'
+
+
 def table(headers: list[tuple[str, str]], rows: list[list[str]], scroll: bool = True) -> str:
     """Tabela HTML densa. headers = [(título, 'r' para alinhar à direita | 'w' texto longo | '')]."""
     th = "".join(f'<th class="{a}">{esc(h)}</th>' for h, a in headers)
     body = "".join("<tr>" + "".join(f'<td class="{a}">{c}</td>' for (_, a), c in zip(headers, r)) + "</tr>"
                    for r in rows)
     t = f'<table class="ic-table"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>'
-    return f'<div class="ic-scroll">{t}</div>' if scroll else t
+    return f'<div class="ic-scroll">{t}</div>' if scroll else f'<div style="overflow-x:auto">{t}</div>'
 
 
 def footer() -> None:
     st.markdown('<div class="pw-foot">IDEAS CAPITAL assets · ferramenta pessoal de Renan Cotta. Sinais gerados por '
                 'regras e IA para apoiar a leitura do mercado; a decisão, o aporte e o risco são exclusivamente do '
-                'usuário. Dados: Yahoo Finance, FRED, Banco Central, Tesouro e SEC — podem ter atraso ou erro.</div>',
+                'usuário. Análise e simulação apenas: o app não envia ordens. Dados de fontes públicas, com possível atraso ou erro.</div>',
                 unsafe_allow_html=True)

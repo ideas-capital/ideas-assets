@@ -60,15 +60,44 @@ class Yahoo(Provider):
         else:
             df.index = idx.tz_convert("UTC").tz_localize(None)
         q = meta.get("regularMarketTime")
-        return df, {"moeda": meta.get("currency"), "tipo": meta.get("instrumentType"),
+        fixed = []
+        if tf == "1d" and asset.market in ("B3", "EUA") and asset.cls != "cambio" and q is not None:
+            day = pd.Timestamp(q).tz_convert(meta.get("exchangeTimezoneName") or asset.tz).tz_localize(None).normalize()
+            if needs_rebuild(df, day):
+                df, fixed = self._rebuild(asset, df, day, meta.get("regularMarketPrice"))
+        return df, {"reconstruido": fixed, "moeda": meta.get("currency"), "tipo": meta.get("instrumentType"),
                     "nome": meta.get("longName") or meta.get("shortName"), "fuso": meta.get("exchangeTimezoneName"),
                     "bolsa": meta.get("fullExchangeName"), "preco": meta.get("regularMarketPrice"),
                     "hora": pd.Timestamp(q).tz_convert("UTC").isoformat()
                     if q is not None and pd.Timestamp(q).tzinfo else None}
 
+    def _rebuild(self, asset, df, day, price):
+        """Monta o candle do último pregão com os de 1 h + o fechamento informado pela fonte."""
+        import yfinance as yf
+        full, df = df, df[df.index != day]
+        fallback = df if full["Volume"].iloc[-21:-1].median() > 0 else full  # índice e papel sem volume: candle plano pode ser real
+        try:
+            h = self.call(lambda: yf.Ticker(asset.yahoo).history(period="5d", interval="1h", auto_adjust=False), retries=0)
+        except ProviderError:
+            return fallback, []
+        h = h[h.index.tz_localize(None).normalize() == day] if len(h) else h
+        if len(h) < 3 or not price:
+            return fallback, []  # melhor ficar um pregão atrás do que usar candle falso
+        row = {"Open": h["Open"].iloc[0], "High": max(h["High"].max(), price), "Low": min(h["Low"].min(), price), "Close": price,
+               "Volume": h["Volume"].sum(), "Dividends": 0.0, "Splits": 0.0}
+        return pd.concat([df, pd.DataFrame(row, index=[day])]), [f"{day:%Y-%m-%d}"]
+
     def ping(self):
         self.call(lambda: self.get("https://query1.finance.yahoo.com/v8/finance/chart/SPY",
                                    {"range": "1d", "interval": "1d"}), retries=0)
+
+
+def needs_rebuild(df: pd.DataFrame, day: pd.Timestamp) -> bool:
+    """De madrugada o Yahoo troca o candle do último pregão por um provisório (O=H=L=C, volume 0) ou o omite."""
+    if day not in df.index:
+        return len(df) > 0 and day > df.index[-1]
+    r = df.loc[day]
+    return bool(r["Volume"] == 0 and r["Open"] == r["High"] == r["Low"] == r["Close"])
 
 
 class Brapi(Provider):

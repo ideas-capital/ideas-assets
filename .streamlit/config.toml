@@ -12,6 +12,10 @@ serverAddress = "localhost"
 
 [theme]
 base = "dark"
+primaryColor = "#5B8DEF"
+backgroundColor = "#0B1019"
+secondaryBackgroundColor = "#182236"
+textColor = "#E8EDF5"
 font = "Inter, 'Segoe UI', system-ui, sans-serif"
 
 [client]

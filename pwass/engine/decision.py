@@ -41,7 +41,7 @@ def _strategy_plan(st: dict, levels: list[dict]) -> dict:
     res = sorted(x["min"] for x in levels if x["tipo"] == "resistencia" and x["preco"] > p["entrada"] + 0.1 * r)
     if res:
         p["resistencia"] = res[0]
-        p["rr_resistencia"] = (res[0] - p["entrada"]) / r
+        p["rr_resistencia"] = max(res[0] - p["entrada"], 0.0) / r
     p["alvo_por"] = "múltiplo do risco"
     return p
 

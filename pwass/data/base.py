@@ -68,7 +68,7 @@ class Provider:
         """Executa `fn` com limite, repetição e registro de saúde."""
         p = self.paused_until()
         if p:
-            raise ProviderError(f"{self.name} em pausa até {p.astimezone():%H:%M} após falhas seguidas.")
+            raise ProviderError(f"{self.name} em pausa até {p.astimezone():%H:%M} após falhas seguidas")
         err: Exception | None = None
         for attempt in range(retries + 1):
             with self._lock:  # respeita o intervalo mínimo entre chamadas

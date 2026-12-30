@@ -40,7 +40,7 @@ def ema(s: pd.Series, n: int) -> pd.Series:
 
 
 def periods_per_year(idx: pd.DatetimeIndex) -> int:
-    return 365 if (idx[-200:].dayofweek >= 5).mean() > 0.1 else 252
+    return 365 if (idx[-200:].day_of_week >= 5).mean() > 0.1 else 252
 
 
 # ------------------------------------------------------------------ sinais
