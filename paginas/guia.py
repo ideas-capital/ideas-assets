@@ -3,7 +3,7 @@ import streamlit as st
 
 from pwass.ui import cache, theme
 
-theme.header("Guia e rotina", "Como o PWASS pensa, como usar cada tela e a rotina para acompanhar o mercado.")
+theme.header("Guia", "Como usar cada tela e o que os números querem dizer")
 
 text = (cache.ROOT / "docs" / "GUIA.md").read_text(encoding="utf-8")
 sections = [s for s in text.split("\n## ")[1:]]  # ignora o título '# ...'

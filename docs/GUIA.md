@@ -1,33 +1,52 @@
 # Guia do IDEAS CAPITAL assets
 
-## Comece aqui
+## Como usar
 
-O IDEAS CAPITAL assets é um terminal pessoal para investir **no mercado externo** com regras, não com palpite. Ele junta três coisas:
+**Analisar um ativo.** Digite o ticker: `PETR4`, `HGLG11`, `IVVB11`, `AAPL`, `BTC`. Leia nesta ordem:
 
-1. **Dados gratuitos** — cotações (Yahoo Finance), macroeconomia dos EUA (FRED, do Federal Reserve) e relatórios oficiais das empresas (SEC EDGAR).
-2. **Métodos publicados e testados** — estratégias de alocação e fatores de seleção de ações com décadas de evidência acadêmica.
-3. **IA como segunda opinião** — via OpenRouter, para ler relatórios, prints de gráficos e auditar teses de terceiros.
+1. **Entrada**: COMPRA, COMPRA PARCIAL, AGUARDAR ou NÃO COMPRAR, com o motivo.
+2. **Qualidade da oportunidade**: quantos critérios estão atendidos. Não é chance de lucro.
+3. **Confiabilidade da análise**: o quanto os dados sustentam a leitura.
+4. **Região, stop e alvos**. Se estiver escrito “hipotético” ou “condicional”, não é sinal.
+5. **Divergências e riscos**, na aba Leitura.
 
-**Mapa das telas**
+**Preço justo e entrada técnica são perguntas diferentes.** Uma ação pode estar barata e em queda. O app mostra as duas respostas e avisa quando elas brigam.
 
-| Tela | Para quê | Frequência |
-|---|---|---|
-| Radar de ativos | Semáforo de prudência: cripto, ações, ETFs, Treasuries, renda fixa BR e dólar | Quando quiser (também no RADAR.md) |
-| Mercado hoje (Terminal) | Sinal do dia da estratégia de swing, gráfico, métricas reais, radar de sinais e comitê de IA | Todo dia útil, 5 min |
-| Estratégias e carteiras | Escolher e comparar carteiras-modelo; sinal mensal do GEM e do GTAA | 1× por mês |
-| Scanner de ações | Encontrar empresas de qualidade, baratas e com momento | 1× por semana |
-| Raio-X do ativo | Estudar uma empresa: saúde, valuation, gráfico, IA | Antes de qualquer compra |
-| Zonas de entrada | Acompanhar suas faixas de preço com filtro anti-hype | 1× por semana |
-| Analista IA | Ler relatórios, gráficos, filings e auditar posts | Temporada de resultados |
+**No gráfico**, os botões ligam e desligam médias, suportes, Fibonacci, RSI, MACD e as operações passadas das estratégias. Role para dar zoom e arraste para voltar no tempo.
 
-> Ferramenta de uso pessoal. As recomendações vêm de regras fixas e de IA; a decisão, o aporte e o risco são exclusivamente do usuário.
+**Radar.** Monte sua lista, filtre por critério e crie alertas. A ordem segue a avaliação e os critérios, nunca a alta do dia.
 
-## A estratégia
+**Calculadora.** Informe quanto aceita perder; ela diz quanto comprar. Use **Levar este plano para a calculadora** na análise.
+
+**Carteira.** Lance compras, vendas e proventos. Desdobramentos entram sozinhos e os proventos encontrados podem ser lançados com um toque.
+
+**Os dados são de quando?** Toda análise mostra fonte, hora, fuso e situação: quase em tempo real (cripto), atrasado ~15 min (pregão), fechamento, desatualizado ou offline.
+
+## Rotina sugerida
+
+| Quando | O quê |
+|---|---|
+| Dia útil, depois das 18h30 | Dashboard e alertas (5 min) |
+| Fim de semana | Radar, posições acima do limite, stops |
+| Todo mês | Aporte simulado antes de comprar; carteiras-modelo |
+| A cada trimestre | Preço justo depois dos balanços |
+| Antes de trocar de PC | Backup |
+
+## Glossário
+
+- **R**: distância entre entrada e stop. Ganhar 2R é ganhar o dobro do que se arriscou.
+- **ATR**: quanto o ativo costuma oscilar por dia.
+- **Profit factor**: soma dos ganhos ÷ soma das perdas.
+- **Fora da amostra**: período que não participou da escolha das regras.
+- **Margem de segurança**: desconto exigido sobre o valor justo, para o caso de a conta estar errada.
+- **WACC**: custo médio do dinheiro da empresa; quanto maior, menor o valor justo.
+
+## Núcleo e satélite
 
 **Núcleo-Satélite**
 
-- **Núcleo (80–90%)**: preservação. ETFs amplos (ações globais), Treasuries/T-Bills e renda fixa de qualidade. As telas *Estratégias* e *Mercado* servem a ele.
-- **Satélite (10–20%)**: apostas de crescimento — ações individuais e, no máximo, BTC/ETH. As telas *Scanner*, *Raio-X* e *Radar* servem a ele.
+- **Núcleo (80–90%)**: preservação. ETFs amplos (ações globais), Treasuries/T-Bills e renda fixa de qualidade. As telas *Carteiras-modelo* e *Semáforo e renda fixa* servem a ele.
+- **Satélite (10–20%)**: apostas de crescimento — ações individuais e, no máximo, BTC/ETH. As telas *Ranking de empresas*, *Raio-X com debate de IA* e *Minhas zonas de preço* servem a ele.
 - Limites padrão (em `config/watchlist.yaml`): 20% no satélite, 5% por ação, 5% em cripto.
 
 **O alerta mais importante para quem mora no Brasil: domicílio do ETF**
@@ -49,7 +68,7 @@ ETFs **UCITS** domiciliados na Irlanda (listados em Londres) dão a mesma exposi
 
 Confirme regras e tributação com um contador. No Brasil, a Lei 14.754/2023 tributa aplicações no exterior em 15% ao ano sobre os rendimentos — um custo que nenhum backtest aqui inclui.
 
-## Os métodos
+## Métodos das ferramentas extras
 
 **1. Dual Momentum — GEM** · Gary Antonacci, *Dual Momentum Investing* (2014)
 
@@ -121,164 +140,6 @@ Fica no Satélite, com dinheiro separado (padrão: US$ 5 mil em `config/swing.ya
 **Leia com honestidade:** em quase todos os ativos, a estratégia rende menos por ano que simplesmente segurar o ativo (buy & hold), porque fica posicionada só parte do tempo. O valor do swing está em quedas máximas menores e em capital livre no resto do tempo, não em bater o índice. Por isso ele fica limitado ao Satélite. Execução sempre na abertura do dia seguinte ao sinal, com 0,10% de custo por lado; dados intradiários (1h/15m) não são usados porque o histórico grátis é curto demais para testar.
 
 **Comitê de IA** (no Terminal, com a IA ligada): três agentes analisam o ativo do gráfico (Técnico, Macro/Fundamentalista e Risco) e um juiz consolida a decisão (COMPRAR, AGUARDAR, MANTER, REDUZIR, VENDER ou EVITAR) com convicção baixa, média ou alta. Os agentes recebem só números calculados pelo app. Custo típico: ~US$ 0,02 por análise; modelos em `config/ai.yaml`.
-
-## Rotina
-
-**Diário (dias úteis, 5 min, depois das 18h)** — abra o *Terminal*: veja o Sinal do dia, as saídas acionadas e os alertas. Ordens entram para a abertura do dia seguinte. Fora de casa, o `RADAR.md` no app do GitHub dá a visão geral.
-
-**Semanal (sexta, 15 min)**
-1. *Zonas de entrada*: algo entrou na zona? Algo virou "Evitar"?
-2. *Scanner*: anote no máximo 1–2 nomes novos para estudar.
-
-**Mensal (primeiro dia útil, 20 min)**
-1. *Estratégias e carteiras*: veja a alocação-alvo da sua carteira (e o sinal do GEM/GTAA, se usar uma tática). Mudou ou desviou mais de 5 pontos? Rebalanceie o Núcleo, de preferência com o aporte novo.
-2. Confira os limites do Satélite (20% total, 5% por ação, 5% cripto). Passou? Reduza.
-3. Leia o relatório mensal automático em `relatorios/` (se ativou o GitHub Actions).
-
-**Trimestral (temporada de resultados — fim de jan, abr, jul e out)**
-1. Para cada ação do Satélite: *Analista IA → Filings da SEC* → 10-Q (ou 8-K com o release).
-2. *Raio-X → Saúde financeira*: o Piotroski piorou?
-3. Releia a sua tese. Se o motivo da compra deixou de existir, venda — mesmo no prejuízo.
-
-**Anual**
-- Revise pesos e universo do scanner.
-- Revise corretora, beneficiários (TOD) e o Protocolo de Emergência da família.
-- Declaração do IR (ativos no exterior e cripto).
-
-**Regra de ouro para o Satélite**: nenhuma compra sem (1) passar no Radar sem "Evitar", (2) ler o Raio-X e (3) escrever a tese em 3 linhas, incluindo o que a invalidaria.
-
-## IA: opções
-
-**Resposta curta:** a IA é a parte menos importante do PWASS. O que faz diferença é a IA receber números calculados e documentos reais (é o que o app faz). Dito isso, o conjunto sugerido é bom em custo-benefício, com três caminhos à escolha:
-
-| Caminho | Como | Custo | Quando escolher |
-|---|---|---|---|
-| **A. OpenRouter** (recomendado) | Uma chave, todos os modelos | Centavos por análise | Quer o melhor modelo para cada tarefa sem várias contas |
-| **B. Gemini grátis + OpenRouter** | Chave grátis do Google AI Studio para o dia a dia; OpenRouter só para Claude | Quase zero | Quer gastar o mínimo. Na camada grátis o Google pode usar o conteúdo: mande só dados de mercado |
-| **C. Ollama local** | Modelo rodando no seu PC | Zero | Privacidade total; qualidade e velocidade menores |
-
-Os três já funcionam no app: a chave da OpenRouter e a do Google ficam na barra lateral, e o prefixo do modelo escolhe o provedor (`gemini:` ou `ollama:`). A assinatura **Google AI Pro não inclui a API**; a chave do AI Studio é separada (e grátis no Gemini Flash).
-
-**Qual modelo para quê** (US$ por milhão de tokens, entrada/saída, em 06/11/2026)
-
-| Tarefa | Modelo | Preço | Por quê |
-|---|---|---|---|
-| Dia a dia: PDFs, prints, auditorias | Claude Haiku 5.5 | 0,10 / 0,50 | Barato, rápido, contexto de 1 milhão de tokens |
-| Dia a dia sem custo | Gemini 3.8 Flash (AI Studio) | grátis | Camada gratuita do Google |
-| 10-K inteiro, juiz do debate | Claude Sonnet 5.5 | 2 / 10 | Leitura longa e raciocínio cuidadoso |
-| Decisão importante (raro) | Claude Opus 5.5 | 4 / 20 | Revisão final de uma tese antes de uma posição relevante |
-| Segunda opinião | Gemini 4 Argon | 2 / 10 | Outro "cérebro", forte com documentos e tabelas |
-| Terceira visão (debate) | GPT-6.1 Terra | 1 / 5 | Diversidade de modelos reduz viés |
-| Notícias com fontes | Perplexity Sonar | 1 / 1 + busca | Busca na web e cita links |
-| Triagem em massa | DeepSeek V4.1 Flash | 0,05 / 0,57 | Muito barato; nunca envie dados pessoais |
-| Testar | Gemma 4 31B (free) | 0 | Limites diários |
-
-Uma análise típica (10 mil tokens de entrada, 2 mil de saída) custa **menos de 1 centavo** no Haiku e cerca de **4 centavos** no Sonnet. Um 10-K inteiro no Sonnet: ~US$ 0,20–0,30.
-
-**Passo a passo (caminho A)**
-1. Crie a conta em **openrouter.ai** e coloque US$ 5–10 em **Credits** (dura meses).
-2. Em **Keys**, crie uma chave com **limite de crédito** (ex.: US$ 5).
-3. Em **Settings → Privacy**, desative provedores que treinam com seus dados.
-4. Cole a chave em ⚙️ Configurações ou defina `OPENROUTER_API_KEY`.
-
-**Caminho B**: crie a chave em **aistudio.google.com/apikey** e cole no campo do Google (ou `GEMINI_API_KEY`). **Caminho C**: instale o **Ollama**, rode `ollama pull qwen3:8b` e escolha o preset *Local*.
-
-**O que a IA faz bem aqui**: resumir relatórios longos, achar mudanças de linguagem no guidance, listar riscos de nota de rodapé, montar teses otimista e pessimista, ler prints de gráficos.
-
-**O que ela faz mal**: prever preço, saber notícias que não recebeu, fazer contas longas sem errar. Por isso o app calcula os números em Python e manda prontos para a IA interpretar.
-
-**Use o Google AI Pro que você já paga:**
-- **NotebookLM**: suba 10-K, transcrições de teleconferência e cartas de gestores; pergunte e receba respostas com citação da página.
-- **Gemini Deep Research**: relatórios sobre um setor ou empresa, com fontes.
-- Divisão de trabalho: o PWASS faz a triagem e os números; o NotebookLM é a biblioteca de leitura da temporada de resultados.
-
-**Privacidade**: nunca envie saldos, números de conta ou dados pessoais para a IA. O app só envia dados de mercado e os documentos que você escolher.
-
-## Ferramentas avaliadas
-
-Avaliação da lista de repositórios pesquisada, com o status conferido no PyPI em 06/11/2026. Critério: serve ao Núcleo-Satélite de longo prazo, é mantido e cabe num app pessoal de custo zero?
-
-| Ferramenta | Veredito | Por quê |
-|---|---|---|
-| **awesome-quant** | 📚 Consultar | Índice de bibliotecas. Não se instala; use para achar algo específico. |
-| **yfinance** | ✅ Em uso | Padrão para projeto pessoal. Limitação: não é fonte oficial e às vezes limita requisições. |
-| **quantstats** | ✅ Adotado | Ativo (out/2026). O app gera o relatório completo na tela *Estratégias e carteiras*. |
-| **python-bcb** / API do BCB | ✅ Adotado (API direta) | O app consulta o SGS e o Focus do Banco Central direto, sem dependência extra. |
-| **Tesouro Transparente** | ✅ Adotado | Taxas oficiais de todos os títulos do Tesouro Direto desde 2004. |
-| **edgartools** | 🔜 Próxima fase | Ativo (out/2026). Traria fundamentos oficiais da SEC (XBRL) no lugar do Yahoo. |
-| **OpenBB** (v5) | 🔜 Avaliar depois | Ativo e com servidor MCP, mas é uma plataforma grande, e vários provedores pedem chave. Faz sentido se o Yahoo virar gargalo. |
-| **vectorbt** | ⏸️ Só se fizer swing trade | Ativo (out/2026). Para estratégias mensais, nosso backtest simples basta e é mais fácil de auditar. |
-| **backtesting.py** | ⏸️ Só se fizer swing trade | Simples e ativo, mas licença AGPL: se publicar o app, o código precisa ficar aberto. |
-| **pandas-ta** | ❌ Evitar | O pacote original parou em versão beta (set/2025) e exige Python 3.12+. Se precisar, use o fork **pandas-ta-classic** (ativo). O PWASS calcula seus poucos indicadores sozinho. |
-| **ta** (bukosabino) | ❌ Evitar | Sem lançamentos desde 2023. |
-| **backtrader** | ❌ Evitar | Abandonado (último lançamento em 2023). |
-| **QuantConnect Lean** | ❌ Exagero | Feito para operar ao vivo com corretora; não é o seu caso. |
-| **ziplime** | ❌ Cedo demais | Ativo, mas novo e imaturo; exige Python 3.12+. |
-| **PKScreener** | ❌ Não serve | Feito para a bolsa da Índia (NSE/BSE). |
-| **brapi.dev / brasa** | ❌ Fora do foco | Ações e FIIs da B3. A renda fixa brasileira já vem do BCB e do Tesouro. |
-| **akshare / pandas-datareader** | ❌ Evitar | Foco na China / várias fontes quebradas. O FRED já vem direto por CSV. |
-| **streamlit-lightweight-charts** | ❌ Evitar | Sem atualização desde 2023. O Plotly cobre os gráficos. |
-| **qlib, FinRL, FinGPT** | ❌ Pesquisa | Machine learning e aprendizado por reforço para operar. Pesado, sem histórico real e contra a filosofia anti-emoção. |
-| **PyPortfolioOpt / Riskfolio** | ⏸️ Com cuidado | Otimização "ótima" costuma ser frágil; carteiras-modelo simples são mais robustas. |
-| **TradingAgents / FinRobot** | 💡 Ideia aproveitada | O Debate do Raio-X (otimista × pessimista × juiz) vem daí. Não use para operar. |
-
-**Sobre swing trade**: a lista que você trouxe é voltada para operar no curto prazo. Isso conflita com a ideia central do PWASS (evitar decisões emocionais), e a evidência com pessoas físicas é dura. Barber & Odean ("Trading Is Hazardous to Your Wealth", 2000) mostraram que quem mais opera rende menos. No Brasil, Chague, De-Losso e Giovannetti (2019) acompanharam day traders de mini-índice, e quase todos que persistiram perderam dinheiro. Se ainda quiser testar, o caminho prudente é um módulo "laboratório": regras escritas, backtest obrigatório com `backtesting.py` e no máximo 5% do patrimônio, dentro do Satélite.
-
-## Ferramentas externas
-
-Gratuitas (ou com plano grátis útil), todas focadas no mercado externo:
-
-| Ferramenta | Para quê |
-|---|---|
-| **TradingView** | Gráficos e alertas de preço no celular. Os prints vão para o Analista IA. |
-| **Finviz** | Screener rápido e mapa de calor do S&P 500. |
-| **Koyfin** | Painéis de fundamentos e comparação de múltiplos históricos. |
-| **stockanalysis.com** | Demonstrativos de 10+ anos, de graça. |
-| **Portfolio Visualizer** | Backtests de alocação (confira os resultados do app). |
-| **justETF** | Comparar e achar ETFs UCITS (custos, domicílio, tamanho). |
-| **OpenInsider** | Compras e vendas de executivos das empresas. |
-
-## Publicar e consultar
-
-**1. Subir para o GitHub**
-```bash
-cd pwass
-git init && git add . && git commit -m "PWASS v3"
-git branch -M main
-git remote add origin https://github.com/SEU_USUARIO/pwass.git
-git push -u origin main
-```
-
-**2. Publicar grátis no Streamlit Community Cloud**
-1. Entre em **share.streamlit.io** com sua conta do GitHub.
-2. *Create app* → escolha o repositório → arquivo `app.py` → *Deploy*.
-3. Em *Settings → Secrets*, cole:
-```toml
-SEC_USER_AGENT = "Seu Nome seu@email.com"
-# Só se o app for só seu (privado):
-# OPENROUTER_API_KEY = "sk-or-..."
-# PWASS_USAR_CHAVE_DO_SERVIDOR = "true"
-```
-4. O app "dorme" sem uso e acorda em ~30 s no próximo acesso.
-
-**3. Privacidade**
-- App de uso pessoal: no Streamlit Cloud, deixe o acesso só para o seu e-mail. Passo a passo completo em `docs/INSTALACAO.md`.
-- O repositório não tem nenhum dado pessoal: só regras e listas de ativos. Posições reais e o Protocolo de Emergência nunca entram no GitHub (`.gitignore`).
-
-**4. Onde consultar o radar sem abrir o app**
-
-| Lugar | Como | Funciona em repositório privado? |
-|---|---|---|
-| **RADAR.md no GitHub** | O workflow `radar-diario.yml` atualiza em dias úteis às 19h37 (Brasília). Abra no app do GitHub no celular. | ✅ Sim |
-| **Página web (site/index.html)** | Mesmo conteúdo, visual limpo, com modo escuro. Publique pelo GitHub Pages (variável `PUBLICAR_PAGES = true`) ou arraste a pasta `site/` para Cloudflare Pages/Netlify. | Pages grátis só em repositório público; Cloudflare/Netlify aceitam privado |
-| **App Streamlit** | Tela *Radar de ativos*, com gráficos e leitura por IA. | ✅ Sim |
-
-Para rodar na hora: *Actions → Radar diário → Run workflow*.
-
-**5. Relatório mensal automático (opcional)**
-- O arquivo `.github/workflows/relatorio-mensal.yml` roda no dia 1 de cada mês, gera `relatorios/AAAA-MM.md` com os sinais, o regime e o top do scanner, e faz commit no repositório.
-- Ative em *Settings → Actions → General → Workflow permissions → Read and write*.
-- Para incluir um comentário da IA, crie o secret `OPENROUTER_API_KEY` em *Settings → Secrets and variables → Actions*.
 
 ## Limites e cuidados
 

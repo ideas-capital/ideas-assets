@@ -1,3 +1,5 @@
+> **Substituído pela v6 (30/12/2026).** Mantido como histórico; não executar.
+
 # MASTER PROMPT — IDEAS CAPITAL assets v5
 ## Redesign de UX/UI, Design System e inteligência de análise
 

@@ -148,6 +148,8 @@ def ensure_companies(years: int = 6, progress=None) -> None:
     y = date.today().year
     jobs = [(f"CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_{a}.zip", 7 if a >= y - 1 else 3650) for a in range(y - years, y + 1)]
     jobs += [(f"CIA_ABERTA/DOC/ITR/DADOS/itr_cia_aberta_{a}.zip", 7 if a == y or date.today().month < 6 else 3650) for a in (y - 1, y)]
+    if progress and not all(_loaded(p.rsplit("/", 1)[-1], 3650) for p, _ in jobs[-4:-3]):
+        progress(0.0, "Primeira carga dos balanços oficiais da CVM: cerca de 1 minuto, uma vez só")
     with _lock:
         for i, (path, days) in enumerate(jobs):
             name = path.rsplit("/", 1)[-1]

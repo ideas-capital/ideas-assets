@@ -1,47 +1,41 @@
-# CLAUDE.md — instruções para sessões do Claude neste repositório
+# CLAUDE.md: instruções para sessões do Claude neste repositório
 
 ## O projeto
-IDEAS CAPITAL assets: terminal pessoal de investimentos no exterior de Renan Cotta (uso exclusivo dele).
-Python 3.12 + Streamlit. Tudo em pt-BR: interface, comentários, docs. Custo operacional zero.
+IDEAS CAPITAL assets: terminal pessoal de inteligência de investimentos de Renan Cotta (uso exclusivo dele),
+local, em notebook e desktop Windows. Python 3.12+ e Streamlit. Tudo em pt-BR. Custo zero.
+Cobre B3, EUA, FIIs, ETFs e cripto (v6, 30/12/2026). Trabalha direto na `main`.
 
-## Filosofia (não violar sem avisar)
-- Núcleo-Satélite: 80–90% preservação (carteiras-modelo, renda fixa), 10–20% satélite.
-- Laboratório de swing limitado (padrão US$ 5 mil, 1% de risco por operação, stop em ATR).
-- Regras fixas e backtests honestos: sinal no fechamento, execução na ABERTURA seguinte, custos incluídos.
-- Só candles diários/semanais (dados intradiários grátis não sustentam backtest).
-- A IA interpreta números calculados em Python; nunca inventa níveis nem "confiança X%".
-- Uso pessoal: o app pode recomendar (COMPRA/AGUARDAR/SAIR...), mas sempre mostrando o histórico
-  real da regra naquele ativo (setups com histórico fraco aparecem como "EVITAR").
+## Princípios (não violar sem avisar)
+- Preservar capital vem antes de operar. Bloqueio de risco vence qualquer sinal.
+- Nunca ajustar parâmetro para uma estratégia "passar" na validação. Mudou parâmetro, volta a "não testada".
+- Estratégia experimental: no máximo COMPRA PARCIAL. Reprovada: nenhuma compra.
+- Sinal no fechamento, execução na abertura seguinte, custos incluídos, sem olhar o futuro.
+- Dado ausente aparece como ausente. Nada de preço justo artificial, nem para cripto.
+- Toda cotação mostra fonte, hora, fuso e se é atrasada. Fontes não se misturam em silêncio.
+- Divergência entre estratégias, períodos e fundamentos é mostrada, não tirada na média.
+- A IA só interpreta. Nunca recebe dados da carteira.
+- Sem ordens, sem credencial de corretora, sem servidor externo.
 
 ## Arquitetura
-- `app.py`: marca, menu lateral próprio (`st.navigation(position="hidden")` + `st.page_link`),
-  botões de estratégia (`st.session_state["estrategia_swing"]`), tema claro/escuro.
-- `paginas/`: uma tela por arquivo. `terminal.py` é a inicial.
-- `pwass/engine/`: funções puras e testadas. `swing.py` (3 estratégias + backtest), `strategies.py`
-  (GEM/GTAA/carteiras), `backtest.py`, `factors.py` (QVM), `valuation.py`, `health.py` (semáforo), `radar.py`.
-- `pwass/data/`: toda chamada de rede (Yahoo, FRED CSV, SEC, BCB SGS/Focus, Tesouro Transparente).
-- `pwass/ai/`: `openrouter.py` (cliente OpenAI-compatível; prefixos `gemini:`/`ollama:`), `prompts.py`,
-  `committee.py` (3 agentes + juiz), `documents.py`.
-- `pwass/ui/`: `theme.py` (tokens claro/escuro aplicados em runtime + CSS + tabelas HTML),
-  `tvchart.py` (Lightweight Charts v5 — manter o logo de atribuição da TradingView), `cache.py`, `settings.py`.
-- `pwass/radar.py`: monta o Radar de ativos (usado pela página e por `scripts/gerar_radar.py`).
-- `config/*.yaml`: parâmetros editáveis — preferir mudar config a mudar código.
+Ver `docs/PROJECT_AUDIT.md`. Regra: `engine/` não conhece rede, banco nem tela; `services/` junta tudo; `paginas/` só mostra.
+- Rede nova: classe `Provider` em `pwass/data/`, chamada por `self.call()` (limite, pausa, saúde).
+- Tabela nova: item no FIM de `MIGRATIONS` em `pwass/core/db.py`; nunca editar uma publicada.
+- Preço técnico é ajustado só por desdobramento; provento entra como caixa.
+- HTML por `kit.html` (st.html) com `esc()` em texto externo; cores só por token de `theme.py`.
+- `pwass/ui/static/lightweight-charts.js` é a biblioteca original: não editar. Manter o logo (atribuição da licença).
 
-## Convenções
-- Antes de criar arquivo, verifique se já existe algo parecido (evitar duplicação).
-- Cálculo novo vai para `pwass/engine/` com teste em `tests/`; rede vai para `pwass/data/` com cache em `pwass/ui/cache.py`.
-- Cores só via tokens de `theme.py` (`var(--up)`, `var(--down)`, ...), para funcionar nos dois temas.
-- Números exibidos no formato brasileiro (`theme.num`, `theme.pct`).
-- Nunca commitar segredos, saldos ou dados pessoais (`.streamlit/secrets.toml`, `*.local.yaml`, `vault/`).
-- Rodar `pytest` antes de commitar.
+## Armadilhas já conhecidas
+- Yahoo: balanço da PETR4 e outras em US$ rotulado BRL (usar CVM); candle provisório de madrugada (`needs_rebuild`).
+- CVM: VALE3, ITUB4, TAEE11 informam ações em milhares (`_shares`); bancos têm outro plano de contas.
+- BCB: `/ultimos/1` às vezes devolve 304 vazio.
+- `st.html` remove SVG embutido: usar `theme.spark_img`.
 
-## Roadmap
-1. Módulo de carteira (posições locais em `*.local.yaml`, limites do Satélite, rebalanceamento).
-2. Diário de operações do laboratório (registrar sinais seguidos e medir acerto real vs backtest).
-3. Módulo fiscal (Lei 14.754, custo médio do dólar).
-4. Protocolo de Emergência / sucessão (local, cifrado).
-5. Fundamentos oficiais via edgartools (XBRL da SEC).
+## Antes de commitar
+`pytest` (sem rede, ~20 s). Mudança visual: abrir as telas nos dois temas.
+Nunca commitar `dados/`, `.streamlit/secrets.toml`, `*.local.yaml`, `vault/`.
 
-## Redesign v5 (em andamento)
-Instruções completas em `docs/redesign/PROMPT-REDESIGN-v5.md`; progresso em `docs/redesign/PROGRESSO.md`.
-Trabalhar na branch `redesign-v5` e retomar sempre pela próxima ação registrada no PROGRESSO.
+## Pendências
+1. Rodar START.bat e notificações num Windows real.
+2. Módulo fiscal (Lei 14.754, isenção mensal da B3).
+3. Protocolo de emergência e sucessão (local, cifrado).
+4. Universo histórico da B3 sem viés de sobrevivência.
