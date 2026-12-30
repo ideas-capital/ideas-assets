@@ -1,0 +1,21 @@
+# Segredos e dados pessoais: NUNCA vão para o git
+.streamlit/secrets.toml
+.env
+*.local.yaml
+vault/
+exports/
+dados/
+*.db
+*.db-wal
+*.db-shm
+
+# Ambiente e temporários
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.log
+Thumbs.db
+.DS_Store

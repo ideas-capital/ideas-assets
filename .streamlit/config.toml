@@ -1,0 +1,19 @@
+# Só local: o app escuta apenas neste computador, sem telemetria.
+[server]
+address = "127.0.0.1"
+port = 8501
+headless = false
+maxUploadSize = 200
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+serverAddress = "localhost"
+
+[theme]
+base = "dark"
+font = "Inter, 'Segoe UI', system-ui, sans-serif"
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"

@@ -1,0 +1,53 @@
+# Identificação de ativos e listas do radar. Pode editar.
+
+# Símbolos que o app trata como cripto (digite só "BTC"). Se quiser o ticker americano
+# de mesmo nome, digite com o prefixo US: (ex.: "US:BTC").
+cripto:
+  BTC: Bitcoin
+  ETH: Ethereum
+  SOL: Solana
+  BNB: BNB
+  XRP: XRP
+  ADA: Cardano
+  AVAX: Avalanche
+  LINK: Chainlink
+  DOT: Polkadot
+  LTC: Litecoin
+  DOGE: Dogecoin
+
+# ETFs da B3 com exposição ao exterior (para a exposição cambial da carteira)
+etf_exterior: [IVVB11, SPXI11, NASD11, WRLD11, ACWI11, EURP11, XINA11, USTK11, SPXB11, HASH11, BITH11, ETHE11, QBTC11, QETH11, GOLD11]
+
+# Lista inicial do radar. Depois de aberto, o app usa a lista salva no banco (tela Radar).
+radar_inicial:
+  Brasil: [PETR4, VALE3, ITUB4, BBAS3, BBDC4, WEGE3, ABEV3, B3SA3, SUZB3, EQTL3, RENT3, PRIO3, RADL3, VIVT3, BOVA11, SMAL11, IVVB11, HGLG11, KNRI11]
+  EUA: [SPY, QQQ, AAPL, MSFT, NVDA, GOOGL, AMZN, META, JPM, V, XOM, COST]
+  Cripto: [BTC, ETH, SOL]
+
+# Universo fixo da validação das estratégias A e B. Mudar aqui muda o resultado: evite
+# escolher ativos olhando o retorno. Critério: mais líquidos de cada mercado em 2026
+# (por isso há viés de sobrevivência, informado na tela).
+validacao:
+  acoes_br: [PETR4, VALE3, ITUB4, BBAS3, BBDC4, WEGE3, ABEV3, B3SA3, SUZB3, RENT3, PRIO3, RADL3, VIVT3, GGBR4, CSNA3, USIM5, CMIG4, SBSP3, LREN3, MGLU3, COGN3, CYRE3, BRKM5, EMBJ3]
+  acoes_eua: [AAPL, MSFT, NVDA, GOOGL, AMZN, META, JPM, V, XOM, COST, KO, PFE, INTC, BA, DIS, NKE, CAT, WMT, T, F, GE, CVX, IBM, CSCO]
+  cripto: [BTC, ETH, SOL, BNB, XRP, ADA, LINK, LTC]
+
+# Comparáveis para múltiplos. O grupo é escolhido pelo ticker; sem grupo, usa só o múltiplo próprio.
+pares:
+  petroleo_br: [PETR4, PRIO3, RECV3, BRAV3]
+  bancos_br: [ITUB4, BBAS3, BBDC4, SANB11, BPAC11]
+  mineracao_siderurgia_br: [VALE3, GGBR4, CSNA3, USIM5, CMIN3]
+  energia_br: [EQTL3, CMIG4, CPFE3, TAEE11, EGIE3, CPLE3, ENGI11, ISAE4]
+  saneamento_br: [SBSP3, CSMG3, SAPR11]
+  industria_br: [WEGE3, EMBJ3, TUPY3, POMO4]
+  varejo_br: [LREN3, MGLU3, RADL3, ASAI3, NATU3, VIVA3]
+  papel_br: [SUZB3, KLBN11]
+  construcao_br: [CYRE3, MRVE3, EZTC3, DIRR3, CURY3]
+  telecom_br: [VIVT3, TIMS3]
+  tecnologia_eua: [AAPL, MSFT, GOOGL, META, ORCL, CSCO, IBM]
+  semicondutores_eua: [NVDA, AVGO, AMD, QCOM, TXN, INTC]
+  bancos_eua: [JPM, BAC, WFC, C, GS, MS]
+  petroleo_eua: [XOM, CVX, COP, EOG]
+  consumo_eua: [KO, PEP, PG, COST, WMT, MCD]
+  saude_eua: [LLY, JNJ, PFE, MRK, ABBV, UNH]
+  pagamentos_eua: [V, MA, AXP]

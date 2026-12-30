@@ -1,0 +1,63 @@
+# Estratégias A e B: parâmetros, custos e critérios de validação.
+# Os valores são os clássicos da literatura, definidos ANTES de olhar o resultado.
+# A tela Estratégias mostra a sensibilidade: se só um valor funciona, é sorte.
+
+A:
+  nome: "Trend Following com Pullback"
+  mm_rapida: 50          # tendência principal: MM50 > MM200 e preço > MM200
+  mm_lenta: 200
+  ema_curta: 20          # tendência intermediária: EMA20 > EMA50
+  ema_media: 50
+  janela_pullback: 5     # a mínima dos últimos N candles tocou a região EMA20–EMA50
+  rsi_min: 40            # filtro de momentum: nem fraco demais, nem esticado
+  rsi_max: 65
+  stop_atr: 0.5          # stop abaixo da mínima do pullback, com folga de X ATR
+  alvo1_r: 1.5
+  alvo2_r: 3.0
+  max_dias: 40
+
+B:
+  nome: "Breakout com Confirmação de Volume"
+  janela: 30             # consolidação medida nos N candles anteriores
+  largura_atr: 7.0       # faixa estreita: no máximo X ATR
+  volume_min: 1.3        # volume do dia ÷ média de 20 dias
+  mm_tendencia: 200      # filtro de tendência
+  vol_percentil_max: 85  # não compra rompimento com volatilidade já extrema
+  extensao_max_atr: 1.0  # não persegue: fechamento a no máximo X ATR acima da resistência
+  entrada: rompimento    # rompimento | reteste
+  stop_atr: 1.5          # stop X ATR abaixo da resistência rompida (ou na base da faixa, se mais perto)
+  alvo1_r: 1.5
+  alvo2_r: 3.0
+  max_dias: 60
+
+parcial_no_alvo1: 0.5    # vende metade no alvo 1 e sobe o stop do resto para o preço de entrada
+risco_min_atr: 0.75      # stop mais curto que isso é ruído: ajusta para este mínimo
+risco_max_atr: 3.5       # stop mais longo que isso: descarta a operação
+
+# Custos por lado, em fração do valor. Edite conforme a sua corretora.
+custos:
+  acoes_br:  {corretagem: 0.0,    taxas: 0.0003, spread: 0.0005, slippage: 0.0005}
+  acoes_eua: {corretagem: 0.0,    taxas: 0.0001, spread: 0.0002, slippage: 0.0005}
+  cripto:    {corretagem: 0.0010, taxas: 0.0,    spread: 0.0002, slippage: 0.0005}
+
+# Imposto sobre o lucro líquido do ano (com compensação de prejuízo). Simplificação:
+# ignora a isenção de R$ 20 mil/mês em ações na B3. Confira com seu contador.
+imposto:
+  acoes_br: 0.15
+  acoes_eua: 0.15
+  cripto: 0.15
+
+validacao:
+  inicio: "2010-01-01"
+  fracao_treino: 0.6         # 60% iniciais = treino; 40% finais = fora da amostra
+  dobras_walk_forward: 5
+  min_operacoes_fora: 80     # menos que isso não prova nada
+  min_profit_factor: 1.15
+  min_dobras_positivas: 0.6
+  min_vizinhos_positivos: 0.7
+  aleatorio_percentil: 95    # tem que bater 95% das entradas aleatórias com o mesmo stop/alvo
+  simulacoes: 2000
+
+grade:                       # variações testadas na sensibilidade e no walk-forward
+  A: {janela_pullback: [3, 5, 8], rsi_max: [60, 65, 70], stop_atr: [0.25, 0.5, 1.0]}
+  B: {janela: [20, 30, 45], volume_min: [1.0, 1.3, 1.6], stop_atr: [1.0, 1.5, 2.0]}

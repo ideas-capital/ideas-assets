@@ -1,0 +1,24 @@
+# Premissas do preço justo. Todas aparecem na tela junto com o resultado.
+BRL:
+  premio_acoes: 0.055      # prêmio de risco de ações sobre o Tesouro Prefixado longo
+  imposto: 0.34
+  g_max: 0.15              # teto do crescimento dos 5 primeiros anos
+USD:
+  premio_acoes: 0.05       # sobre o Treasury de 10 anos
+  imposto: 0.25
+  inflacao: 0.025
+  g_max: 0.12
+spread_divida: 0.02        # custo da dívida = juro livre de risco + 2 p.p.
+beta_min: 0.6
+beta_max: 1.8
+margem_seguranca: 0.20     # desconto exigido sobre o valor base
+margem_dispersao: 0.30     # usada quando os métodos discordam muito
+dispersao_alta: 0.60       # (maior − menor) ÷ mediana
+largura_zona: 0.12         # largura da zona de compra fundamentalista
+cenarios:                  # ajustes sobre o cenário base
+  Conservador: {wacc: 0.015, g: 0.4, multiplo: 0.85, real_terminal: 0.0}
+  Base:        {wacc: 0.0,   g: 1.0, multiplo: 1.0,  real_terminal: 0.005}
+  Otimista:    {wacc: -0.010, g: 1.4, multiplo: 1.15, real_terminal: 0.01}
+fii:
+  spread_tijolo: {Conservador: 0.035, Base: 0.025, Otimista: 0.015}   # sobre o IPCA+ longo
+  pvp: {Conservador: 0.90, Base: 1.00, Otimista: 1.05}

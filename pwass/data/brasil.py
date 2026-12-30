@@ -53,9 +53,17 @@ def sgs(sid: int, start: str | None = None, last: int | None = None, timeout: in
     params = {"formato": "json"}
     if start and not last:
         params["dataInicial"] = start
-    df = pd.DataFrame(_get(url, params, timeout).json())
+    r = _get(url, params, timeout)
+    if last and (r.status_code == 304 or not r.content):
+        # o servidor do BCB às vezes responde 304 vazio para /ultimos/1; pedir um a mais contorna
+        return sgs(sid, last=last + 1, timeout=timeout).iloc[-last:] if last < 20 else _empty(sid)
+    df = pd.DataFrame(r.json())
     return pd.Series(pd.to_numeric(df["valor"]).values,
                      index=pd.to_datetime(df["data"], dayfirst=True), name=str(sid))
+
+
+def _empty(sid: int) -> pd.Series:
+    raise requests.RequestException(f"BCB sem resposta para a série {sid}")
 
 
 def focus_ipca_12m(timeout: int = 30) -> tuple[float, str]:
