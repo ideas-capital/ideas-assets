@@ -6,7 +6,7 @@ Testes feitos em 29 e 30/12/2026. “Testada” significa chamada real com respo
 
 | Fonte | Uso no app | Chave | Limite | Testada |
 |---|---|---|---|---|
-| Yahoo Finance (yfinance) | Principal para B3, EUA, ETFs, índices, câmbio; diário e 1 h; proventos; fundamentos dos EUA e múltiplos dos pares | Não | Não oficial; app usa ~3 req/s | Sim |
+| Yahoo Finance (yfinance) | Principal para B3, EUA, ETFs, índices, câmbio; diário e 1 h; proventos; múltiplos dos pares; data do balanço, estimativas e composição de ETF; reserva dos fundamentos dos EUA | Não | Não oficial; app usa ~3 req/s | Sim |
 | Binance (dados públicos) | Principal para cripto: diário, 4 h, 1 h | Não | 6.000 de peso/min | Sim |
 | Kraken | Reserva de cripto, 720 candles | Não | ~1 req/s | Sim |
 | Coinbase Exchange | Confere o preço de cripto | Não | 10 req/s | Sim |
@@ -18,7 +18,7 @@ Testes feitos em 29 e 30/12/2026. “Testada” significa chamada real com respo
 | FRED | Juros dos EUA | Não | Não publicado (CSV) | Sim |
 | CoinMetrics Community | MVRV e endereços ativos (BTC, ETH) | Não | 10 req/6 s; uso não comercial | Sim |
 | CoinGecko | Dominância | Opcional | Muito baixo sem chave | Sim, com bloqueios frequentes |
-| SEC EDGAR | Relatórios no Analista de documentos | Só nome e e-mail | 10 req/s | Sim (lista de empresas) |
+| SEC EDGAR | Fundamentos oficiais dos EUA (XBRL), compras de executivos (formulário 4), datas de resultado, relatórios no Analista | Só nome e e-mail | 10 req/s; app usa ~4 | Sim, com 20 empresas |
 
 ## Fontes avaliadas e não integradas
 

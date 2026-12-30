@@ -6,7 +6,7 @@
 |---|---|---|
 | `BRAPI_TOKEN` | Reserva de cotações para toda a B3 | [brapi.dev/dashboard](https://brapi.dev/dashboard) |
 | `COINGECKO_API_KEY` | Dominância de BTC e ETH sem bloqueio | [Plano Demo](https://www.coingecko.com/en/api/pricing) |
-| `SEC_USER_AGENT` | Ler relatórios da SEC. É só seu nome e e-mail | Não precisa de cadastro |
+| `SEC_USER_AGENT` | **Recomendada.** Fundamentos oficiais dos EUA e compras de executivos. É só nome e e-mail, no formato `Seu Nome seu@email.com`; eles vão para a SEC em cada consulta | Não precisa de cadastro |
 | `GEMINI_API_KEY` | IA com camada grátis. O Google pode usar o conteúdo | [AI Studio](https://aistudio.google.com/apikey) |
 | `OPENROUTER_API_KEY` | IA paga por uso | [openrouter.ai/keys](https://openrouter.ai/keys) |
 

@@ -19,8 +19,21 @@
 - Múltiplos de pares usam grupos fixos em `config/ativos.yaml`. Fora deles, só o múltiplo próprio.
 - Não calcula para ADR (balanço em outra moeda), BDR, ETF e cripto. FII de papel e fundo de fundos ficam sem valor justo por terem só um método.
 - P/L histórico usa o número atual de ações.
-- Fundamentos dos EUA vêm do Yahoo, não da SEC.
+- Fundamentos dos EUA vêm da SEC só depois de preencher nome e e-mail em Configurações > Chaves. Sem isso, vêm do Yahoo, com aviso.
+- A SEC não serve para ADR (20-F) nem para empresa que trocou de registro há menos de um ano (caso da XOM em 2026): aí volta o Yahoo, com aviso.
+- Dívida da SEC não inclui aluguéis operacionais; a do Yahoo inclui. Quando a SEC não traz um total único, o campo vem do Yahoo e isso é dito.
 - Vacância e imóveis dependem do que o fundo informa à CVM no trimestre.
+
+**Balanços, analistas e executivos**
+- A data do balanço vem do Yahoo e pode ser só estimada. PETR4 e ITUB4, por exemplo, ficam sem data: o app mostra o prazo legal.
+- A trava de balanço é filtro de risco e não foi incluída no backtest. Não há prova de que melhora o retorno.
+- Estimativas de analistas são contexto: não entram na decisão. No Brasil há poucas por ativo.
+- Compras de executivos: só empresas americanas, últimos 180 dias, até 60 formulários.
+
+**ETFs e defensivos**
+- Só as ~10 maiores posições de cada ETF são públicas de graça: a sobreposição é sempre um valor mínimo.
+- ETF da B3 só tem raio-X se replica um fundo americano (`etf_espelho`). BOVA11 e SMAL11 não têm.
+- A lista de defensivos foi escolhida olhando os últimos 10 anos: há viés de seleção.
 
 **Carteira**
 - Proventos sugeridos são brutos; confira JCP no extrato.

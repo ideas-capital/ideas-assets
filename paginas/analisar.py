@@ -1,12 +1,14 @@
 """Analisar ativo: digite o ticker e receba a análise completa."""
 import pandas as pd
-import plotly.graph_objects as go
+import plotly.graph_objects as pgo
 import streamlit as st
 
 from pwass.ai.openrouter import OpenRouterError
 from pwass.data.assets import InvalidTicker, ref_group
 from pwass.data.history import TFS, DataUnavailable
 from pwass.data.history import get as history_get
+from pwass.data import insiders
+from pwass.data.base import ProviderError
 from pwass.services import alerts, analysis, explain, monitor
 from pwass.ui import chart, charts, kit, theme
 from pwass.ui.kit import badge, big, esc, money, num, pct
@@ -37,9 +39,10 @@ if not sym:
     st.stop()
 
 cache = st.session_state.get("_an")
+slot = st.container()  # sempre no mesmo lugar: sem isto, o primeiro clique depois da análise devolvia para a aba Leitura
 if not cache or cache[0] != sym or (pd.Timestamp.now() - cache[1]).total_seconds() > 300:
     try:
-        with kit.progress(f"Analisando {sym}") as p:
+        with slot, kit.progress(f"Analisando {sym}") as p:
             an = analysis.analyze(sym, progress=p)
         st.session_state["_an"] = (sym, pd.Timestamp.now(), an)
     except (InvalidTicker, DataUnavailable) as e:
@@ -80,9 +83,25 @@ if plan:
 chart.render(an)
 kit.source("Gráfico: TradingView Lightweight Charts. As faixas vêm do motor quantitativo; preços ajustados por desdobramento, sem ajuste por proventos.")
 
-tabs = st.tabs(["Leitura", "Técnica", "Estratégias", "Preço justo", "Pontuação", "Dados"])
+names = ["Leitura", "Técnica", "Estratégias", "Preço justo", "Pontuação", "Dados"] + (["Expectativas"] if an.asset.cls == "acao" else [])
+tabs = st.tabs(names)
 # ------------------------------------------------------------------ leitura
 with tabs[0]:
+    if d.get("resumo"):
+        kit.section("Resumo em cinco frentes", "testes simples que passaram; não entra na decisão")
+        C_ = {"forte": "up", "médio": "warn", "fraco": "down", "sem dado": "muted"}
+        kit.html('<div class="ix-grid">' + "".join(
+            f'<div class="ix-meter"><div class="ix-lab">{esc(x["nome"])}</div><div class="n">{f"""{x["ok"]}<small> de {x["de"]} · {esc(x["rotulo"])}</small>""" if x["de"] else "<small>não se aplica</small>" if x["nota"] else "<small>sem dado</small>"}</div>'
+            f'<div class="ix-bar"><i style="width:{round(100 * x["ok"] / x["de"]) if x["de"] else 0}%;background:var(--{C_[x["rotulo"]]})"></i></div></div>' for x in d["resumo"]) + "</div>")
+        with st.expander("Ver os testes"):
+            for col, x in zip(st.columns(2, gap="large") * 3, d["resumo"]):
+                kit.section(x["nome"], box=col)
+                if x["nota"]:
+                    kit.source(x["nota"], col)
+                if x["testes"]:
+                    kit.rows([(t["teste"], "sem dado" if t["ok"] is None else "sim" if t["ok"] else "não") for t in x["testes"]], col)
+                elif not x["nota"]:
+                    kit.source("Sem dado.", col)
     c1, c2 = st.columns([1.7, 1], gap="large")
     with c1:
         kit.html("".join(f'<div class="ix-qa"><b>{esc(a)}</b><div>{esc(b)}</div></div>' for a, b in explain.narrative(d, num, pct)))
@@ -203,7 +222,7 @@ with tabs[3]:
         with c2:
             kit.section("Premissas")
             f_ = lambda v: num(v) if abs(v) > 0.6 else pct(v, 1, False)  # noqa: E731
-            kit.html(theme.table([("Premissa", ""), ("Valor", "r"), ("Origem", "w")], [[esc(p["nome"]), f_(p["valor"]), esc(p["nota"])] for p in fv["premissas"]], scroll=False))
+            kit.html(theme.table([("Premissa", ""), ("Valor", "r"), ("Origem", "w")], [[esc(p["nome"]), num(p["valor"]) if p["nome"] == "Beta" else f_(p["valor"]), esc(p["nota"])] for p in fv["premissas"]], scroll=False))
             keys = list(fv["por_cenario"]["Base"])
             if keys:
                 kit.section("Por cenário")
@@ -271,7 +290,7 @@ with tabs[3]:
         k_ = st.segmented_control("Medida", list(M), default="Receita", label_visibility="collapsed") or "Receita"
         v_ = [M[k_](y) for y in fv["historico"]]
         t_ = theme.tokens()
-        f = go.Figure(go.Bar(x=[str(y["ano"]) for y in fv["historico"]], y=v_, marker_color=t_["accent"], text=["" if v is None else pct(v, 0, False) if k_ == "Margem líquida" else big(v, "").strip() for v in v_], textposition="outside", cliponaxis=False))
+        f = pgo.Figure(pgo.Bar(x=[str(y["ano"]) for y in fv["historico"]], y=v_, marker_color=t_["accent"], text=["" if v is None else pct(v, 0, False) if k_ == "Margem líquida" else big(v, "").strip() for v in v_], textposition="outside", cliponaxis=False))
         f.update_layout(**{**charts.layout(), "height": 260, "hovermode": "closest"})
         f.update_yaxes(visible=False)
         f.update_xaxes(type="category")
@@ -324,6 +343,52 @@ with tabs[5]:
                     st.success("Alerta criado. Ele é conferido a cada varredura do radar.")
                 except ValueError as e:
                     st.error(str(e))
+# ------------------------------------------------------------------ expectativas e executivos
+if len(tabs) > 6:
+    with tabs[6]:
+        e = d.get("expectativas")
+        kit.source("Contexto, não sinal: nada desta aba muda a decisão nem as notas.")
+        c1, c2 = st.columns(2, gap="large")
+        with c1:
+            kit.section("Estimativas de lucro", "consenso dos analistas")
+            if not e:
+                kit.empty("Sem estimativas para este ativo agora.")
+            else:
+                B_ = {"subindo": "ok", "caindo": "bad"}
+                kit.html(f'<div style="margin:.2rem 0 .6rem;font-size:.92rem">{badge("Estimativas " + e["direcao"] if e["direcao"] in ("subindo", "caindo", "estáveis") else e["direcao"].capitalize(), B_.get(e["direcao"], "mute"))} '
+                         + (f'{pct(e["mudanca_90d"])} em 90 dias no lucro do ano fiscal atual.' if e["mudanca_90d"] is not None else "") + "</div>")
+                kit.html(theme.table([("", ""), ("Lucro por ação", "r"), ("Faixa", "r"), ("Contra o ano anterior", "r"), ("P/L", "r"), ("Analistas", "r")],
+                                     [[esc(y["nome"]), num(y["lpa"]), f"{num(y['min'])} a {num(y['max'])}", theme.colored_pct(y["cresc"], 0), f"{num(d['preco'] / y['lpa'], 1)}×" if y["lpa"] and y["lpa"] > 0 and e["moeda"] == cur else "—", str(y["analistas"])] for y in e["anos"]], scroll=False))
+                it = []
+                if e["revisoes"]:
+                    it.append(("Revisões em 30 dias", f"{e['revisoes']['sobe']} para cima, {e['revisoes']['desce']} para baixo"))
+                if e["recomendacoes"]:
+                    it.append(("Recomendações", f"{e['recomendacoes']['compra']} compra, {e['recomendacoes']['neutro']} neutro, {e['recomendacoes']['venda']} venda"))
+                if e["alvo"]:
+                    it.append(("Preço-alvo, só referência", f"{m(e['alvo']['min'])} a {m(e['alvo']['max'])}; mediana {m(e['alvo']['mediana'])} ({pct(e['alvo']['mediana'] / d['preco'] - 1, 0)})"))
+                if it:
+                    kit.rows(it)
+                kit.source(f"Fonte: Yahoo Finance, {kit.when(e['criado'])}" + (" (última cópia)" if e["vencido"] else "") + ". Analistas costumam ser otimistas; a direção das revisões diz mais que o alvo.")
+        with c2:
+            kit.section("Compras de executivos", "formulário 4 da SEC")
+            if an.asset.market != "EUA":
+                kit.empty("Só para empresas americanas.")
+            else:
+                key = f"_ins_{d['simbolo']}"
+                if st.button("Consultar a SEC", key="ins"):
+                    try:
+                        with kit.progress("Lendo formulários") as p:
+                            st.session_state[key] = insiders.get(an.asset, p)
+                    except ProviderError as x:
+                        st.error(str(x))
+                r = st.session_state.get(key)
+                if not r:
+                    kit.empty("A primeira consulta lê até 60 formulários e leva alguns segundos.")
+                else:
+                    st.write(r["texto"])
+                    if r["compras"]:
+                        kit.html(theme.table([("Data", ""), ("Quem", "w"), ("Preço", "r"), ("Valor", "r")], [[f"{b['data'][8:]}/{b['data'][5:7]}/{b['data'][:4]}", f"{esc(b['nome'])}<br><span style='color:var(--muted);font-size:.78rem'>{esc(b['cargo'])}</span>", num(b["preco"]), big(b["valor"], "USD")] for b in r["compras"][:12]], scroll=False))
+                    kit.source(f"{r['formularios']} formulários em {r['dias']} dias" + (" (só os mais recentes)" if r["cortado"] else "") + f"; {r['vendas']} venda(s), que dizem pouco: muitas são programadas ou para pagar imposto.")
 if plan and st.button("Levar este plano para a calculadora", icon=":material/calculate:"):
     st.session_state["calc"] = {"ativo": d["simbolo"], "entrada": plan["entrada"], "stop": plan["stop"], "alvo": plan["alvo1"]}
     st.switch_page("paginas/calculadora.py")

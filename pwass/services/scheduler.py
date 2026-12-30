@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 from pwass.core import db, log
 from pwass.data import calendar
-from pwass.services import alerts, monitor, wallet
+from pwass.services import alerts, defensivos, monitor, wallet
 
 DEFAULT = {"ativo": True, "Brasil": 30, "EUA": 30, "Cripto": 60, "carteira": 30, "validacao_dias": 30}
 MERCADO = {"Brasil": "B3", "EUA": "EUA", "Cripto": "CRIPTO", "Outros": "EUA"}
@@ -89,6 +89,11 @@ def run_radar(group: str, progress=None) -> str:
     errs = monitor.scan(syms, progress=progress)
     rows = [json.loads(r["dados"]) for s in syms if s not in errs for r in db.query("SELECT dados FROM radar WHERE simbolo=?", (s,))]
     fired = alerts.evaluate(rows)
+    if group == "EUA" and defensivos.due():
+        try:
+            defensivos.refresh()
+        except Exception as e:  # noqa: BLE001 — a tabela é complementar; não derruba o radar
+            log.error("defensivos", e)
     for s in extra:
         db.execute("DELETE FROM radar WHERE simbolo=?", (s,))
     msg = f"{len(rows)} de {len(syms)} ativos, {fired} alerta(s)"

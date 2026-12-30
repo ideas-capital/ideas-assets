@@ -21,6 +21,18 @@ etf_exterior: [IVVB11, SPXI11, NASD11, WRLD11, ACWI11, EURP11, XINA11, USTK11, S
 # ETFs da B3 que replicam o mesmo índice de um fundo americano: o raio-X mostra a carteira dele.
 etf_espelho: {IVVB11: IVV, SPXI11: SPY, NASD11: QQQ, ACWI11: ACWI, WRLD11: VT}
 
+# Ativos americanos defensivos. Critério fixo (engine/defensive.py): beta até 0,75 contra o S&P 500 e pior
+# queda em 10 anos menor que a dele. Escolhidos em 30/12/2026 olhando o passado: não é garantia.
+# Ficaram fora por caírem mais que o mercado: TLT, KO, MCD, PFE, UNH, VZ, LMT, XLU, GLD, entre outros.
+defensivos:
+  Caixa em dólar: [SGOV, BIL]
+  Treasury curto: [SHY, VTIP]
+  Treasury médio: [IEF]
+  ETF de setor defensivo: [XLP, XLV]
+  Empresas: [JNJ, PG, PEP, WMT, COST, CL, BRK-B, WM, ED, PGR]
+# Só estes grupos entram no radar: renda fixa não tem sinal de compra por gráfico.
+defensivos_no_radar: [ETF de setor defensivo, Empresas]
+
 # Lista inicial do radar. Depois de aberto, o app usa a lista salva no banco (tela Radar).
 radar_inicial:
   Brasil: [PETR4, VALE3, ITUB4, BBAS3, BBDC4, WEGE3, ABEV3, B3SA3, SUZB3, EQTL3, RENT3, PRIO3, RADL3, VIVT3, BOVA11, SMAL11, IVVB11, HGLG11, KNRI11]

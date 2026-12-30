@@ -47,6 +47,9 @@ class Edgar(Provider):
     def json(self, url: str) -> dict:
         return self.call(lambda: self.get(url, headers={"User-Agent": agent()}).json())
 
+    def text(self, url: str) -> str:
+        return self.call(lambda: self.get(url, headers={"User-Agent": agent()}).text)
+
     def ping(self):
         self.call(lambda: self.get("https://data.sec.gov/submissions/CIK0000320193.json", headers={"User-Agent": agent()}), retries=0)
 
@@ -75,12 +78,18 @@ def _profile(ticker: str) -> dict:
         d = SEC.json(f"https://data.sec.gov/submissions/CIK{cik(ticker):010d}.json")
         r = d["filings"]["recent"]
         return {"nome": d.get("name"), "sic": int(d.get("sic") or 0), "ramo": d.get("sicDescription"),
-                "resultados": [x for f, x, i in zip(r["form"], r["filingDate"], r["items"]) if f == "8-K" and "2.02" in i][:12]}
+                "resultados": [x for f, x, i in zip(r["form"], r["filingDate"], r["items"]) if f == "8-K" and "2.02" in i][:12],
+                "form4": [[x, a, d] for f, x, a, d in zip(r["form"], r["filingDate"], r["accessionNumber"], r["primaryDocument"]) if f == "4"][:100]}
     return cached(f"sec_perfil_{ticker}", 24, run, "sec")[0]
 
 
 def result_dates(ticker: str) -> list[str]:
     return _profile(ticker)["resultados"]
+
+
+def form4(ticker: str) -> list[list[str]]:
+    """[[data de entrega, protocolo, documento]] do mais novo para o mais antigo."""
+    return _profile(ticker)["form4"]
 
 
 def company(ticker: str) -> dict:

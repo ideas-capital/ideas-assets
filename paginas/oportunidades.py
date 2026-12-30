@@ -3,12 +3,12 @@ import streamlit as st
 
 from pwass.data.assets import InvalidTicker
 from pwass.data.history import DataUnavailable
-from pwass.services import alerts, monitor, scheduler
+from pwass.services import alerts, defensivos, monitor, scheduler
 from pwass.ui import kit, theme
 from pwass.ui.kit import badge, esc, num, pct
 
 kit.header("Radar", "Procura setups na sua lista e ordena pelos critérios atendidos, não pela alta do dia")
-t1, t2, t3 = st.tabs(["Oportunidades", "Lista monitorada", f"Alertas ({alerts.unread()})" if alerts.unread() else "Alertas"])
+t1, td, t2, t3 = st.tabs(["Oportunidades", "Defensivos EUA", "Lista monitorada", f"Alertas ({alerts.unread()})" if alerts.unread() else "Alertas"])
 wl = monitor.watchlist()
 stack = lambda *x: f'<div class="ix-st">{"".join(x)}</div>'  # noqa: E731
 
@@ -40,6 +40,29 @@ with t1:
         s = a.selectbox("Abrir análise completa", [r["simbolo"] for r in rs])
         if b.button("Abrir", width="stretch"):
             kit.open_asset(s)
+
+with td:
+    st.write("Ativos americanos que oscilam menos que o S&P 500 e, na mesma janela, nunca caíram mais que ele. Defensivo não quer dizer sem risco.")
+    D = defensivos.last()
+    if st.button("Medir agora" if not D else "Medir de novo"):
+        try:
+            with kit.progress("Medindo") as p:
+                D = defensivos.refresh(p)
+        except DataUnavailable as e:
+            st.error(str(e))
+    if not D:
+        kit.empty("Ainda não medido. Isso acontece sozinho na primeira varredura dos EUA, ou toque em Medir agora.")
+    else:
+        body = [[f"<b>{esc(x['simbolo'])}</b><br><span style='color:var(--muted);font-size:.78rem'>{esc(x['nome'][:34])}</span>", esc(x["grupo"]), pct(x["queda"], 1, False), num(round(x["beta"], 2) + 0.0), pct(x["vol"], 0 if x["vol"] > 0.02 else 1, False),
+                 pct(x["dy"], 1, False), theme.colored_pct(x["retorno_ano"]), badge("atende", "ok") if x["atende"] else badge("deixou de atender", "warn")] for x in D["itens"]]
+        kit.html(theme.table([("Ativo", ""), ("Grupo", ""), ("Pior queda", "r"), ("Beta", "r"), ("Oscilação ao ano", "r"), ("Proventos 12 m", "r"), ("Retorno ao ano", "r"), ("Critério", "")], body))
+        if D["itens"]:
+            z = max(D["itens"], key=lambda x: x["anos"])
+            kit.source(f"Até {num(z['anos'], 0)} anos de dados, com proventos, em dólar e antes de imposto. Pior queda do S&P 500 no período: {pct(z['queda_mercado'], 0)}. Medido em {kit.when(D['criado'])}."
+                       + (f" Sem dados: {', '.join(D['faltam'])}." if D["faltam"] else ""))
+        kit.bullets(["Em reais, o dólar pesa mais que o ativo: até o caixa em dólar oscila com o câmbio.", "Dividendos de ações americanas chegam com 30% de imposto já retido nos EUA.",
+                     "Acima de US$ 60 mil em ativos nos EUA pode haver imposto de herança americano. Confirme com um contador.",
+                     "A lista foi escolhida olhando o passado: quem se saiu mal ficou de fora, e isso embeleza os números."], "warn")
 
 with t2:
     with st.form("add", clear_on_submit=True, border=False):

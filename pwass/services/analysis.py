@@ -13,9 +13,9 @@ import pandas as pd
 from pwass.core import db, log
 from pwass.core.paths import ROOT
 from pwass.data import assets as A
-from pwass.data import cvm, earnings, etf, fundamentals, history, macro
+from pwass.data import cvm, earnings, estimates, etf, fundamentals, history, macro
 from pwass.data.base import NotFound, ProviderError
-from pwass.engine import decision, events, fairvalue, mtf, quant, structure
+from pwass.engine import decision, events, fairvalue, mtf, quant, scorecard, structure
 from pwass.engine import indicators as I
 
 
@@ -234,6 +234,8 @@ def analyze(ticker, *, intraday: bool = True, fair: str = "novo", check: bool = 
          "conferencia": None if not chk or chk[0]["ok"] is None else chk[0]["ok"]}
     ag = earnings.get(a)
     x["evento"] = None if ag is False else events.balanco(ag, earnings.today(a), a.market)
+    if (ind["vol_hist"] or 1) < 0.02:  # a queda mensal da cota pelo provento já dá ~1%
+        notes.append("Quase não oscila: funciona como caixa. A leitura técnica não se aplica; olhe o rendimento, na aba Defensivos do Radar.")
     dec = decision.decide(x)
     prev = float(h.df["Close"].iloc[-2])
     label, kind = h.freshness
@@ -247,8 +249,9 @@ def analyze(ticker, *, intraday: bool = True, fair: str = "novo", check: bool = 
                       "sinal_em": f"{d.index[-1]:%Y-%m-%d}", "cotado_em": _quoted(a), "avisos": notes, "conferencia": chk or []},
             "indicadores": {k: decision.nan_none(v) for k, v in ind.items()}, **{k: x[k] for k in ("qualidade", "mtf", "estrutura", "niveis", "candles", "vol")},
             "rompimentos": structure.breakouts(d), "fibonacci": structure.fibonacci(d), "liquidez": structure.liquidity_zones(d),
-            "A": strat["A"], "B": strat["B"], "validacao": x["validacao"], "backtest_ativo": own, "justo": fv, "evento": x["evento"], "contexto": historical_context(d),
+            "A": strat["A"], "B": strat["B"], "validacao": x["validacao"], "backtest_ativo": own, "justo": fv, "evento": x["evento"], "expectativas": estimates.get(a) if fair == "novo" else None, "contexto": historical_context(d),
             "criado": datetime.now(timezone.utc).isoformat(timespec="seconds"), **dec}
+    data["resumo"] = scorecard.build(data) if a.cls == "acao" else None
     if save:
         store(data)
     return Analysis(a, h, data, frames, trades)

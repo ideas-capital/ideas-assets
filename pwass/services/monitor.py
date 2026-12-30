@@ -27,6 +27,12 @@ def watchlist() -> dict[str, str]:
             for g, ts in A.config()["radar_inicial"].items():
                 con.executemany("INSERT OR IGNORE INTO monitor VALUES(?,?,?)", [(t, g, db.now()) for t in ts])
         db.set_config("monitor_criado", True)
+    if db.get_config("defensivos_incluidos") is None:  # uma vez só: o que você tirar da lista não volta
+        c, n = A.config(), db.one("SELECT COUNT(*) n FROM monitor")["n"]
+        new = [s for g in c["defensivos_no_radar"] for s in c["defensivos"][g]][:max(MAX_LISTA - n, 0)]
+        with db.connect() as con:
+            con.executemany("INSERT OR IGNORE INTO monitor VALUES(?,?,?)", [(s, "EUA", db.now()) for s in new])
+        db.set_config("defensivos_incluidos", True)
     return {r["simbolo"]: r["grupo"] for r in db.query("SELECT * FROM monitor ORDER BY grupo, simbolo")}
 
 

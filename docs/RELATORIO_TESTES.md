@@ -34,7 +34,21 @@
 | App com a rede bloqueada | Abre, usa a cópia local e avisa |
 | Instalação do zero | ~20 s até abrir; primeira análise brasileira ~1,5 min (carga única da CVM) |
 
+## v6.1 com dados reais (30/12/2026)
+
+| Teste | Resultado |
+|---|---|
+| Leitor da SEC contra o Yahoo, 20 empresas | 17 lidas. Receita de 12 meses igual em 16; COST difere porque a SEC já tem o trimestre novo. TSM e VALE (20-F) e XOM (registro novo) recusadas, como deve ser |
+| Lucro operacional | Yahoo soma ganhos com investimentos: Alphabet US$ 291 bi contra US$ 157 bi na SEC; Amazon US$ 179 bi contra US$ 104 bi |
+| Projeção da data do balanço pela SEC contra a agenda do Yahoo | AAPL, NVDA, KO e COST no mesmo dia; JPM a 2 dias |
+| Formulários 4: INTC, PFE, AAPL, UNH | 116 lidos, sem erro |
+| Varredura dos EUA com os defensivos (23 ativos) | Sem erro |
+| Telas novas em navegador, claro, escuro e celular | Sem exceção |
+
 ## Problemas encontrados pelos testes e corrigidos
+
+- v6.1: primeiro clique dentro de uma aba da análise voltava para a aba Leitura.
+- v6.1: beta 0,60 aparecia como 60,0% nas premissas.
 
 - Duas restaurações no mesmo segundo apagavam a cópia de segurança.
 - Candle provisório do Yahoo contaminava os sinais de madrugada.

@@ -22,6 +22,14 @@
 
 **Os dados são de quando?** Toda análise mostra fonte, hora, fuso e situação: quase em tempo real (cripto), atrasado ~15 min (pregão), fechamento, desatualizado ou offline.
 
+## Ativos de fora (v6.1)
+
+- **Trava de balanço:** até 3 dias úteis do resultado (5 se a data for estimada), sinal de compra vira AGUARDAR. Até 10 dias, no máximo COMPRA PARCIAL. Ajuste em `config/eventos.yaml`.
+- **Resumo em cinco frentes** (Analisar > Leitura): quantos testes simples passaram em valor, crescimento, saúde, dividendos e momento. Não é nota de compra.
+- **Expectativas:** estimativas de lucro e compras de executivos. Só contexto.
+- **Raio-X de ETF** (Analisar > Preço justo) e **o que você tem dentro de ETFs** (Carteira).
+- **Defensivos EUA** (Radar): oscilam menos que o S&P 500 e nunca caíram mais que ele em 10 anos. A lista fica em `config/ativos.yaml`.
+
 ## Rotina sugerida
 
 | Quando | O quê |

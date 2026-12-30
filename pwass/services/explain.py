@@ -56,6 +56,8 @@ def payload(d: dict) -> dict:
     f = d.get("justo") or {}
     keep = {k: d[k] for k in ("simbolo", "nome", "classe_nome", "moeda", "preco", "variacao", "retornos", "decisao", "motivo", "bloqueios", "ressalvas",
                               "conflitos", "riscos", "invalidacao", "validacao", "contexto")}
+    if e := d.get("expectativas"):
+        keep["expectativas_analistas"] = {k: e[k] for k in ("anos", "analistas", "direcao", "mudanca_90d", "revisoes", "alvo")}
     keep["proximo_balanco"] = (d.get("evento") or {}).get("texto")
     keep["qualidade_oportunidade"], keep["confiabilidade"] = d["pontuacao"]["nota"], d["confiabilidade"]["nota"]
     keep["saida"] = None if "sua carteira" in d["motivo_saida"] else {"decisao": d["saida"], "motivo": d["motivo_saida"]}
