@@ -1,14 +1,18 @@
-"""Calculadora de posição: quanto comprar para um risco definido."""
+"""Calculadora: tamanho de posição para um risco definido e comparador de renda fixa."""
 import streamlit as st
 
 from pwass.data import assets, history
 from pwass.core import db
 from pwass.engine import risk
 from pwass.services import wallet
-from pwass.ui import kit, theme
+from pwass.ui import kit, renda_fixa, theme
 from pwass.ui.kit import esc, money, num, pct
 
-kit.header("Calculadora", "O tamanho da posição sai do risco que você aceita, não da vontade de ganhar")
+kit.header("Calculadora", "Tamanho de posição pelo risco e comparação de renda fixa")
+if st.segmented_control("O que calcular", ["Posição", "Renda fixa"], default="Posição", label_visibility="collapsed") == "Renda fixa":
+    renda_fixa.render()
+    st.stop()
+kit.source("O tamanho da posição sai do risco que você aceita, não da vontade de ganhar.")
 pre = st.session_state.get("calc", {})
 lim = {**risk.DEFAULT_LIMITS, **db.get_config("limites", {})}
 tk = st.text_input("Ativo (opcional)", pre.get("ativo", ""), help="Preenche preço, moeda e o que você já tem na carteira.")

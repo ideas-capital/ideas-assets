@@ -16,7 +16,7 @@
 
 **Radar.** Monte sua lista, filtre por critério e crie alertas. A ordem segue a avaliação e os critérios, nunca a alta do dia.
 
-**Calculadora.** Informe quanto aceita perder; ela diz quanto comprar. Use **Levar este plano para a calculadora** na análise.
+**Calculadora.** Informe quanto aceita perder; ela diz quanto comprar. Use **Levar este plano para a calculadora** na análise. Em **Renda fixa**, compare CDB, LCI/LCA, Tesouro e Treasury já sem imposto e custos, no prazo que você escolher.
 
 **Carteira.** Lance compras, vendas e proventos. Desdobramentos entram sozinhos e os proventos encontrados podem ser lançados com um toque.
 

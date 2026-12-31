@@ -1,0 +1,12 @@
+# Regras em vigor, conferidas em 31/12/2026. Se a lei mudar, altere aqui.
+ir_regressivo: [[180, 0.225], [360, 0.20], [720, 0.175], [null, 0.15]]  # Lei 11.033/2004, dias corridos
+lci_ir: 0.05              # Lei 15.588/2026: LCI/LCA emitida a partir de 01/01/2027
+lci_ir_antiga: 0.0        # emitida e paga até 31/12/2026: isenta até o vencimento
+lci_minimo_meses: 6       # sem correção por inflação (CMN). Atrelada ao IPCA: LCA 12, LCI 36
+lci_minimo_meses_ipca: 12
+custodia_tesouro: 0.002   # B3, ao ano
+custodia_isencao_selic: 10000
+fgc: 250000               # por CPF e por conglomerado
+exterior_ir: 0.15         # Lei 14.754/2023, inclui o ganho com o câmbio
+iof_envio: 0.011          # remessa para investimento
+iof_volta: 0.0038

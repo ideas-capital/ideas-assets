@@ -3,7 +3,7 @@
 ## O projeto
 IDEAS CAPITAL assets: terminal pessoal de inteligência de investimentos de Renan Cotta (uso exclusivo dele),
 local, em notebook e desktop Windows. Python 3.12+ e Streamlit. Tudo em pt-BR. Custo zero.
-Cobre B3, EUA, FIIs, ETFs e cripto (v6.1, 30/12/2026). Trabalha direto na `main`.
+Cobre B3, EUA, FIIs, ETFs e cripto (v6.2, 31/12/2026). Trabalha direto na `main`.
 
 ## Princípios (não violar sem avisar)
 - Preservar capital vem antes de operar. Bloqueio de risco vence qualquer sinal.
@@ -33,6 +33,8 @@ Ver `docs/PROJECT_AUDIT.md`. Regra: `engine/` não conhece rede, banco nem tela;
 - SEC: exige e-mail no User-Agent (`edgar.agent`); proxy (DEF 14A) e 12 meses móveis no 10-Q (AMZN) não são exercício; só 10-K/10-Q.
 - Expectativas, executivos e o resumo em cinco frentes são contexto: não podem entrar em `decision.decide`.
 - `st.tabs` volta à primeira aba se algo antes dele só aparece às vezes: reserve o lugar com `st.container()`.
+
+- Regra de imposto da renda fixa muda por lei: fica só em `config/renda_fixa.yaml`, com a data da conferência.
 
 ## Antes de commitar
 `pytest` (sem rede, ~20 s). Mudança visual: abrir as telas nos dois temas.

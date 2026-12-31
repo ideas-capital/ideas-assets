@@ -155,6 +155,14 @@ def us_yield10() -> tuple[float, str, bool]:
     return cached("us10y", 12, run, "fred")
 
 
+def us_yields() -> tuple[dict, str, bool]:
+    """Curva de Treasuries: {'data', 'taxas': {prazo em anos: %}}."""
+    def run():
+        s = {y: FRED.call(lambda sid=sid: fred.series(sid, timeout=20), retries=0) for y, sid in (("0.25", "DGS3MO"), ("1", "DGS1"), ("2", "DGS2"), ("3", "DGS3"), ("5", "DGS5"), ("10", "DGS10"))}
+        return {"data": f"{min(x.index[-1] for x in s.values()):%Y-%m-%d}", "taxas": {y: float(x.iloc[-1]) for y, x in s.items()}}
+    return cached("treasuries", 12, run, "fred")
+
+
 def usdbrl() -> tuple[float, str]:
     """Dólar para converter a carteira: Yahoo; reserva PTAX."""
     from pwass.data import history

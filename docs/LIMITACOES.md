@@ -35,6 +35,12 @@
 - ETF da B3 só tem raio-X se replica um fundo americano (`etf_espelho`). BOVA11 e SMAL11 não têm.
 - A lista de defensivos foi escolhida olhando os últimos 10 anos: há viés de seleção.
 
+**Comparador de renda fixa**
+- Leva cada opção até o fim do prazo pela taxa contratada. Não estima o preço de venda antes do vencimento: avisa.
+- CDI, inflação e dólar são médias que você escolhe, não previsão.
+- O imposto do exterior é cobrado no fim, e não ano a ano. Retenção nos EUA sobre ETF de Treasury não está na conta.
+- As regras de imposto ficam em `config/renda_fixa.yaml` e foram conferidas em 31/12/2026: precisam ser revistas quando a lei mudar.
+
 **Carteira**
 - Proventos sugeridos são brutos; confira JCP no extrato.
 - Imposto no backtest é aproximado e ignora a isenção mensal de R$ 20 mil.

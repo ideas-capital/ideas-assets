@@ -15,7 +15,7 @@ Testes feitos em 29 e 30/12/2026. “Testada” significa chamada real com respo
 | CVM Dados Abertos | Balanços (DFP/ITR), cadastro de tickers, FIIs | Não | Arquivos em lote | Sim |
 | Banco Central (SGS, Focus) | Selic, CDI, IPCA, PTAX, expectativa | Não | Não publicado | Sim |
 | Tesouro Transparente | Prefixado e IPCA+: juro livre de risco | Não | 1 arquivo de 15 MB por dia | Sim |
-| FRED | Juros dos EUA | Não | Não publicado (CSV) | Sim |
+| FRED | Juros dos EUA (3 meses a 10 anos) | Não | Não publicado (CSV) | Sim |
 | CoinMetrics Community | MVRV e endereços ativos (BTC, ETH) | Não | 10 req/6 s; uso não comercial | Sim |
 | CoinGecko | Dominância | Opcional | Muito baixo sem chave | Sim, com bloqueios frequentes |
 | SEC EDGAR | Fundamentos oficiais dos EUA (XBRL), compras de executivos (formulário 4), datas de resultado, relatórios no Analista | Só nome e e-mail | 10 req/s; app usa ~4 | Sim, com 20 empresas |
