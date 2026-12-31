@@ -3,7 +3,11 @@
 ## O projeto
 IDEAS CAPITAL assets: terminal pessoal de inteligência de investimentos de Renan Cotta (uso exclusivo dele),
 local, em notebook e desktop Windows. Python 3.12+ e Streamlit. Tudo em pt-BR. Custo zero.
-Cobre B3, EUA, FIIs, ETFs e cripto (v6.2, 31/12/2026). Trabalha direto na `main`.
+Cobre B3, EUA, FIIs, ETFs e cripto (v6.3, 31/12/2026). Trabalha direto na `main`.
+
+## Quando Renan pedir "atualiza", "como está o mercado" ou "analisa X"
+Rodar `python atualizar.py` (tudo, ~3 min), `--grupo Brasil|EUA|Cripto` ou `python atualizar.py KO PETR4` (segundos), com `IDEAS_SEM_AGENDADOR=1`,
+e explicar o texto que sai. Só sob pedido: não agendar. Usar só os números do resumo, com data; não mudar a decisão do motor; não dar recomendação pessoal.
 
 ## Princípios (não violar sem avisar)
 - Preservar capital vem antes de operar. Bloqueio de risco vence qualquer sinal.

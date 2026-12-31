@@ -30,6 +30,11 @@
 - **Raio-X de ETF** (Analisar > Preço justo) e **o que você tem dentro de ETFs** (Carteira).
 - **Defensivos EUA** (Radar): oscilam menos que o S&P 500 e nunca caíram mais que ele em 10 anos. A lista fica em `config/ativos.yaml`.
 
+## Resumo sob pedido, sem abrir o app
+
+- **No Claude:** no projeto, peça "atualiza o mercado" ou "analisa KO". Ele roda `atualizar.py` com dados reais e explica. Só gasta uso do Claude quando você pede, e ele não vê sua carteira.
+- **No computador:** `python atualizar.py`, `python atualizar.py --grupo EUA` ou `python atualizar.py KO PETR4`, no ambiente do app. Não usa IA.
+
 ## Rotina sugerida
 
 | Quando | O quê |
