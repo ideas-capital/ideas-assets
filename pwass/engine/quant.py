@@ -94,6 +94,7 @@ class Result:
     bh: pd.Series                 # buy & hold com proventos
     in_market: pd.Series = field(default_factory=lambda: pd.Series(dtype=bool))
     open_trade: dict | None = None
+    weight: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))  # fração investida no começo do dia
 
 
 TRADE_COLS = ["Sinal", "Entrada", "Preço entrada", "Stop", "Alvo 1", "Alvo 2", "Saída", "Preço saída", "Motivo", "Dias", "R", "Retorno"]
@@ -120,7 +121,7 @@ def backtest(df: pd.DataFrame, sid: str, p: dict, cfg: dict, cost: float, start=
     n, half = len(df), cfg["parcial_no_alvo1"]
     i0 = 1 if start is None else max(1, int(df.index.searchsorted(pd.Timestamp(start))))
     i1 = n if end is None else int(df.index.searchsorted(pd.Timestamp(end)))
-    daily, inm, trades = np.zeros(n), np.zeros(n, bool), []
+    daily, inm, wt, trades = np.zeros(n), np.zeros(n, bool), np.zeros(n), []
     open_trade = None
     i = i0
     while i < i1:
@@ -145,7 +146,7 @@ def backtest(df: pd.DataFrame, sid: str, p: dict, cfg: dict, cost: float, start=
         paid = px * (1 + cost)
         prev_val, reason, x = paid, None, e
         while x < i1:
-            inm[x] = True
+            inm[x], wt[x] = True, left
             if x > e:
                 cash += left * dv[x]    # provento: quem dormiu comprado recebe
             sold = None
@@ -180,7 +181,7 @@ def backtest(df: pd.DataFrame, sid: str, p: dict, cfg: dict, cost: float, start=
     tr = pd.DataFrame(trades, columns=TRADE_COLS)
     ix = slice(i0, i1)
     bh = pd.Series((c[1:] + dv[1:]) / c[:-1] - 1, index=df.index[1:]).reindex(df.index).fillna(0.0)
-    return Result(tr, pd.Series(daily, df.index).iloc[ix], bh.iloc[ix], pd.Series(inm, df.index).iloc[ix], open_trade)
+    return Result(tr, pd.Series(daily, df.index).iloc[ix], bh.iloc[ix], pd.Series(inm, df.index).iloc[ix], open_trade, pd.Series(wt, df.index).iloc[ix])
 
 
 # ------------------------------------------------------------------ métricas

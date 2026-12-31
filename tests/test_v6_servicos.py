@@ -168,7 +168,7 @@ def page(name, state=None):
     return at.run()
 
 
-PAGES = ["painel.py", "analisar.py", "oportunidades.py", "laboratorio.py", "carteira.py", "calculadora.py", "historico.py", "configuracoes.py"]
+PAGES = ["painel.py", "plano.py", "analisar.py", "oportunidades.py", "laboratorio.py", "carteira.py", "calculadora.py", "historico.py", "configuracoes.py"]
 
 
 @pytest.mark.parametrize("name", PAGES)

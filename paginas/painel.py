@@ -1,10 +1,10 @@
-"""Dashboard: mercados, juros, oportunidades, carteira e alertas numa tela."""
+"""Dashboard: o plano primeiro; depois mercados, juros, radar, carteira e alertas."""
 from datetime import date
 
 import streamlit as st
 
 from pwass.data import calendar, history, macro
-from pwass.services import alerts, monitor, scheduler, wallet
+from pwass.services import alerts, monitor, plano, scheduler, wallet
 from pwass.ui import kit, theme
 from pwass.ui.kit import badge, esc, money, num, pct
 
@@ -12,7 +12,28 @@ MERC = {"Brasil": ("B3", [("^BVSP", "Ibovespa", 0), ("SMAL11", "Small caps", 2),
         "Estados Unidos": ("EUA", [("^GSPC", "S&P 500", 0), ("^NDX", "Nasdaq", 0), ("^RUT", "Russell", 0), ("^VIX", "VIX", 2), ("GC=F", "Ouro", 0)]),
         "Cripto": ("CRIPTO", [("BTC", "Bitcoin", 0), ("ETH", "Ethereum", 2), ("SOL", "Solana", 2)])}
 
-kit.header("Dashboard", "Visão geral dos mercados, da carteira e do que merece atenção")
+kit.header("Dashboard", "Seu plano, a carteira e os mercados")
+
+# ------------------------------------------------------------------ plano
+kit.section("Seu plano")
+if not plano.current():
+    kit.empty("Você ainda não definiu o plano: quanto em cada classe, o tamanho da reserva e o aporte mensal. É ele que diz para onde vai o dinheiro novo.")
+else:
+    S = plano.situation()
+    P_ = S["plano"]
+    it = [("Investido hoje", money(S["total"]), f"mais {money(S['reserva'])} de reserva")]
+    if P_["reserva_meta"]:
+        it.append(("Reserva", pct(min(S["reserva"] / P_["reserva_meta"], 1), 0, False), f"de {money(P_['reserva_meta'])}"))
+    if S["total"]:
+        w = max(S["classes"], key=lambda x: abs(x["desvio"]))
+        it.append(("Maior desvio", esc(w["classe"]), f"{pct(w['peso'], 0, False)} para um alvo de {pct(w['alvo'], 0, False)}"))
+    if P_["aporte_mensal"]:
+        r = plano.contribution(P_["aporte_mensal"], S)
+        d = r["destinos"][0] if r["destinos"] else None
+        it.append(("Próximo aporte", "Reserva" if r["reserva"] else esc(d["ativo"] or d["classe"]) if d else "—", money(r["reserva"] or (d["valor"] if d else 0)) + (f", de {money(P_['aporte_mensal'])}" if not d or r["reserva"] or d["valor"] < P_["aporte_mensal"] else "")))
+    kit.grid(it)
+if st.button("Abrir o plano" if plano.current() else "Definir o plano"):
+    st.switch_page("paginas/plano.py")
 
 
 @st.cache_data(ttl=120, show_spinner="Atualizando mercados...")
@@ -85,8 +106,9 @@ with left:
         kit.empty("O radar ainda não rodou. Ele começa sozinho poucos segundos depois de abrir o app e leva cerca de um minuto na primeira vez.")
     else:
         good = [r for r in rs if r["decisao"] in ("COMPRA", "COMPRA PARCIAL")]
+        obs = [r for r in rs if r["decisao"] == "AGUARDAR" and "SINAL" in (r["A"], r["B"])]
         if not good:
-            st.write(f"Nenhum dos {len(rs)} ativos atende aos critérios de compra agora. Os mais próximos:")
+            st.write(f"Nenhum dos {len(rs)} ativos atende aos critérios de compra agora" + (f"; {len(obs)} com sinal em observação" if obs else "") + ". Os mais próximos:")
         body = [[f"<b>{esc(r['simbolo'])}</b>", badge(r["decisao"], kit.DEC_BADGE[r["decisao"]]), str(r["nota"]), esc(r["motivo"])] for r in rs[:6]]
         kit.html(theme.table([("Ativo", ""), ("Avaliação", ""), ("Qualidade", "r"), ("Motivo", "w")], body, scroll=False))
         c1, c2 = st.columns([1, 1])

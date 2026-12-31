@@ -17,6 +17,7 @@ from pwass.data import cvm, earnings, estimates, etf, fundamentals, history, mac
 from pwass.data.base import NotFound, ProviderError
 from pwass.engine import decision, events, fairvalue, mtf, quant, scorecard, structure
 from pwass.engine import indicators as I
+from pwass.engine.validation import PROTOCOLO
 
 
 @dataclass
@@ -34,8 +35,8 @@ def validation_status(group: str) -> dict[str, dict]:
     out = {}
     for sid in ("A", "B"):
         r = db.one("SELECT * FROM backtests WHERE estrategia=? AND grupo=? ORDER BY id DESC LIMIT 1", (sid, group))
-        if r:
-            out[sid] = {**json.loads(r["resultado"]), "criado": r["criado"]}
+        if r and (v := json.loads(r["resultado"])).get("protocolo", 1) >= PROTOCOLO:  # régua antiga não vale mais
+            out[sid] = {**v, "criado": r["criado"]}
     if len(out) < 2:
         f = ROOT / "config" / "validacao_inicial.json"
         if f.exists():

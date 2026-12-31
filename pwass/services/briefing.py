@@ -67,7 +67,7 @@ def _detail(d: dict) -> list[str]:
 def build(groups: list[str], tickers: list[str] | None = None, progress=None) -> str:
     """`groups`: Brasil, EUA, Cripto. `tickers`: análise detalhada só desses."""
     now = datetime.now(ZoneInfo("America/Sao_Paulo"))
-    out = ["# Resumo do mercado", f"Gerado em {now:%d/%m/%Y %H:%M} (Brasília). Regras do app; nenhuma estratégia está validada.", "", "## Taxas", *rates(), ""]
+    out = ["# Resumo do mercado", f"Gerado em {now:%d/%m/%Y %H:%M} (Brasília). Regras do app; só estratégia validada gera compra; as demais ficam em observação.", "", "## Taxas", *rates(), ""]
     errs: dict[str, str] = {}
     if groups:
         syms = [s for s, g in monitor.watchlist().items() if g in groups]
@@ -75,8 +75,11 @@ def build(groups: list[str], tickers: list[str] | None = None, progress=None) ->
         rows = [r for r in monitor.results() if r["simbolo"] in syms and r["simbolo"] not in errs]
         buy = [r for r in rows if r["decisao"].startswith("COMPRA")]
         near = [r for r in rows if r["decisao"] == "AGUARDAR" and "EM FORMAÇÃO" in (r["A"], r["B"])]
-        rest = [r for r in rows if r not in buy and r not in near]
+        obs = [r for r in rows if r["decisao"] == "AGUARDAR" and "SINAL" in (r["A"], r["B"])]
+        near = [r for r in near if r not in obs]
+        rest = [r for r in rows if r not in buy + near + obs]
         out += [f"## Radar: {len(rows)} ativos", f"### Compra ({len(buy)})", *([_line(r) for r in buy[:MAX_ITENS]] or ["- Nenhum."]),
+                f"### Sinal em observação, sem valer como compra ({len(obs)})", *([_line(r) for r in obs[:MAX_ITENS]] or ["- Nenhum."]),
                 f"### Em formação ({len(near)})", *([_line(r) for r in near[:MAX_ITENS]] or ["- Nenhum."]),
                 *([f"- Também: {', '.join(r['simbolo'] for r in near[MAX_ITENS:])}"] if len(near) > MAX_ITENS else [])]
         for d in ("AGUARDAR", "NÃO COMPRAR"):

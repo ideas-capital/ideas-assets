@@ -3,7 +3,7 @@
 ## O projeto
 IDEAS CAPITAL assets: terminal pessoal de inteligência de investimentos de Renan Cotta (uso exclusivo dele),
 local, em notebook e desktop Windows. Python 3.12+ e Streamlit. Tudo em pt-BR. Custo zero.
-Cobre B3, EUA, FIIs, ETFs e cripto (v6.3, 31/12/2026). Trabalha direto na `main`.
+Cobre B3, EUA, FIIs, ETFs e cripto (v7, 31/12/2026). Trabalha direto na `main`.
 
 ## Quando Renan pedir "atualiza", "como está o mercado" ou "analisa X"
 Rodar `python atualizar.py` (tudo, ~3 min), `--grupo Brasil|EUA|Cripto` ou `python atualizar.py KO PETR4` (segundos), com `IDEAS_SEM_AGENDADOR=1`,
@@ -12,7 +12,9 @@ e explicar o texto que sai. Só sob pedido: não agendar. Usar só os números d
 ## Princípios (não violar sem avisar)
 - Preservar capital vem antes de operar. Bloqueio de risco vence qualquer sinal.
 - Nunca ajustar parâmetro para uma estratégia "passar" na validação. Mudou parâmetro, volta a "não testada".
-- Estratégia experimental: no máximo COMPRA PARCIAL. Reprovada: nenhuma compra.
+- O centro é o plano (`services/plano.py`): o aporte segue a alocação escrita por Renan e nunca depende de sinal técnico. O app não sugere percentuais.
+- Só estratégia VALIDADA gera compra. Experimental fica em observação (papel). Reprovada: ignorada.
+- Mudou a régua da validação: subir `PROTOCOLO` em `engine/validation.py`, rodar de novo e atualizar `config/validacao_inicial.json`.
 - Sinal no fechamento, execução na abertura seguinte, custos incluídos, sem olhar o futuro.
 - Dado ausente aparece como ausente. Nada de preço justo artificial, nem para cripto.
 - Toda cotação mostra fonte, hora, fuso e se é atrasada. Fontes não se misturam em silêncio.
@@ -38,7 +40,8 @@ Ver `docs/PROJECT_AUDIT.md`. Regra: `engine/` não conhece rede, banco nem tela;
 - Expectativas, executivos e o resumo em cinco frentes são contexto: não podem entrar em `decision.decide`.
 - `st.tabs` volta à primeira aba se algo antes dele só aparece às vezes: reserve o lugar com `st.container()`.
 
-- Regra de imposto da renda fixa muda por lei: fica só em `config/renda_fixa.yaml`, com a data da conferência.
+- Regra de imposto da renda fixa muda por lei: fica só em `config/renda_fixa.yaml`; a de renda variável e herança, em `config/fiscal.yaml`. Ambas com a data da conferência.
+- SGS do BCB: série diária aceita no máximo 10 anos por consulta (`macro.cash_index` divide).
 
 ## Antes de commitar
 `pytest` (sem rede, ~20 s). Mudança visual: abrir as telas nos dois temas.
@@ -46,6 +49,6 @@ Nunca commitar `dados/`, `.streamlit/secrets.toml`, `*.local.yaml`, `vault/`.
 
 ## Pendências
 1. Rodar START.bat e notificações num Windows real.
-2. Módulo fiscal (Lei 14.754, isenção mensal da B3).
+2. Imposto: day trade, cripto e desconto do retido na fonte.
 3. Protocolo de emergência e sucessão (local, cifrado).
 4. Universo histórico da B3 sem viés de sobrevivência.

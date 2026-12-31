@@ -1,10 +1,21 @@
 # Guia do IDEAS CAPITAL assets
 
+## Comece pelo plano
+
+1. **Plano > Meu plano:** quanto você quer em cada classe, a reserva, o aporte mensal e os ativos que aceita comprar. Os percentuais são decisão sua.
+2. **Plano > Reserva e saldos:** o que está fora da bolsa (CDB, Tesouro, conta lá fora).
+3. **Plano > Próximo aporte:** digite o valor. Primeiro completa a reserva, depois compra o que está abaixo do alvo. Nunca manda vender e não olha sinal técnico.
+4. Comprou? Lance em **Carteira > Lançamentos**.
+
+**E se der errado** mostra quanto você perderia em crises parecidas com as do passado. **Carteira > Imposto** acompanha a isenção de R$ 20 mil do mês, o imposto lá de fora e o limite de herança dos EUA; é estimativa. **Histórico > Acertos do app** mede se as avaliações do app valem alguma coisa.
+
+As ferramentas antigas saíram do menu. Voltam em Configurações > Manutenção e logs.
+
 ## Como usar
 
 **Analisar um ativo.** Digite o ticker: `PETR4`, `HGLG11`, `IVVB11`, `AAPL`, `BTC`. Leia nesta ordem:
 
-1. **Entrada**: COMPRA, COMPRA PARCIAL, AGUARDAR ou NÃO COMPRAR, com o motivo.
+1. **Entrada**: COMPRA, COMPRA PARCIAL, AGUARDAR ou NÃO COMPRAR, com o motivo. Enquanto nenhuma estratégia for validada, sinal aparece como AGUARDAR “em observação”.
 2. **Qualidade da oportunidade**: quantos critérios estão atendidos. Não é chance de lucro.
 3. **Confiabilidade da análise**: o quanto os dados sustentam a leitura.
 4. **Região, stop e alvos**. Se estiver escrito “hipotético” ou “condicional”, não é sinal.

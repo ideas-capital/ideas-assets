@@ -1,7 +1,7 @@
 """Motor de decisão: consolida técnica, estratégias e fundamentos SEM esconder divergência.
 
 - Recomendação de ENTRADA e de SAÍDA são separadas (perguntas diferentes).
-- Estratégia não validada nunca gera COMPRA cheia: no máximo COMPRA PARCIAL.
+- Só estratégia VALIDADA gera compra. O sinal das outras fica em observação, como operação de papel.
 - Estratégia reprovada fora da amostra não gera compra nenhuma.
 - Qualquer bloqueio de risco vence todos os sinais: preservar capital vem primeiro.
 """
@@ -69,7 +69,7 @@ def decide(x: dict) -> dict:
         block.append(f"Preço esticado: RSI {x['rsi']:.0f}, {br(ext, 1)} ATR acima da EMA20. Comprar aqui é perseguir a alta.")
 
     # ------------------------------------------------ estratégias
-    live, plan = [], None
+    live, watch, plan = [], [], None
     for s in (A, B):
         v = val.get(s["id"], "NÃO TESTADA")
         s["validacao"] = v
@@ -77,13 +77,13 @@ def decide(x: dict) -> dict:
             if v == "REPROVADA":
                 conflict.append(f"A Estratégia {s['id']} deu sinal, mas foi reprovada fora da amostra neste tipo de ativo: sinal ignorado.")
             else:
-                live.append(s)
+                (live if v == "VALIDADA" else watch).append(s)
     if len({s["situacao"] in ("SINAL", "EM FORMAÇÃO") for s in (A, B)}) == 2:
         on, off = (A, B) if A["situacao"] in ("SINAL", "EM FORMAÇÃO") else (B, A)
         conflict.append(f"Estratégias divergem: {on['id']} está em “{on['situacao'].lower()}”, {off['id']} em “{off['situacao'].lower()}”.")
     if fv.get("disponivel"):
         exp = fv["veredito"] in ("CARO", "MUITO CARO")
-        if exp and live:
+        if exp and (live or watch):
             conflict.append("Técnica favorável, mas preço acima do valor justo por fundamentos.")
         if fv["veredito"] == "ATRATIVO" and block:
             conflict.append("Fundamentos atrativos, mas o momento técnico é desfavorável: barato pode ficar mais barato.")
@@ -91,14 +91,11 @@ def decide(x: dict) -> dict:
         conflict.append(mtf["texto"])
 
     form = [s for s in (A, B) if s["situacao"] == "EM FORMAÇÃO" and s["plano"] and s["validacao"] != "REPROVADA"]
-    src = next((s for s in live if s["plano"]), None) or next(iter(form), None)
+    src = next((s for s in live + watch if s["plano"]), None) or next(iter(form), None)
     plan = _strategy_plan(src, x["niveis"]) if src else structural_plan(p, a, x["niveis"])
 
     # ------------------------------------------------ ressalvas
-    if live:
-        for s in live:
-            if s["validacao"] != "VALIDADA":
-                caveat.append(f"Estratégia {s['id']} ainda é {s['validacao'].lower()}: não provou vantagem estatística.")
+    if live or watch:
         if mtf["principal"] != "alta":
             caveat.append(f"Tendência semanal: {mtf['principal']}.")
         if fv.get("disponivel") and fv["veredito"] in ("CARO", "MUITO CARO"):
@@ -117,7 +114,7 @@ def decide(x: dict) -> dict:
         if ev.get("nivel") == "aviso":
             caveat.append(ev["texto"])
 
-    wait = bool(live) and ev.get("nivel") == "trava"
+    wait = bool(live or watch) and ev.get("nivel") == "trava"
     if block:
         dec, why = NAO, block[0]
     elif wait:
@@ -128,6 +125,9 @@ def decide(x: dict) -> dict:
         dec, why = PARCIAL, f"Critérios da Estratégia {live[0]['id']} atendidos, com ressalvas."
     elif live:
         dec, why = AGUARDAR, "Há sinal, mas com ressalvas demais ao mesmo tempo."
+    elif watch:
+        w = watch[0]
+        dec, why = AGUARDAR, f"Sinal da Estratégia {w['id']} em observação: ela ainda é {w['validacao'].lower()} e não provou vantagem, então não vale como compra."
     elif form:
         dec, why = AGUARDAR, f"Setup da Estratégia {form[0]['id']} em formação. {form[0]['texto']}"
     elif mtf["principal"] == "alta" or mtf["intermediaria"] == "alta":
@@ -188,10 +188,11 @@ def decide(x: dict) -> dict:
         plan["nota"] = ("Plano ativo." if plan["valido"] else
                         "Plano suspenso até sair o balanço; depois, refaça a análise." if wait and not block else
                         "Plano hipotético, contra a tendência: só faz sentido se a leitura mudar." if block else
+                        "Operação de papel: serve para medir a estratégia, não para comprar." if watch and not live else
                         "Plano condicional: só vale se o preço chegar à região E houver confirmação.")
-    return {"decisao": dec, "motivo": why, "bloqueios": block, "ressalvas": caveat, "conflitos": conflict, "saida": out, "motivo_saida": why_out,
+    return {"decisao": dec, "motivo": why, "observacao": [s["id"] for s in watch], "bloqueios": block, "ressalvas": caveat, "conflitos": conflict, "saida": out, "motivo_saida": why_out,
             "riscos": risks, "invalidacao": inval, "plano": plan, "extensao_atr": ext,
-            "pontuacao": opportunity(x, plan, live or form, ext), "confiabilidade": reliability(x)}
+            "pontuacao": opportunity(x, plan, live or watch or form, ext), "confiabilidade": reliability(x)}
 
 
 def _total(items: list[tuple]) -> dict:

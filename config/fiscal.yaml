@@ -1,0 +1,12 @@
+# Regras de imposto de renda variável. Mudam por lei: confira antes de pagar.
+conferido_em: "2026-12-31"
+b3:
+  isencao_acoes_mes: 20000     # vendas de ações à vista no mês, soma de todas as corretoras
+  aliquota: 0.15               # ações, ETFs e BDRs em operações comuns
+  aliquota_fii: 0.20
+  darf: "6015"
+exterior:
+  aliquota: 0.15               # Lei 14.754/2023: apuração anual, câmbio dentro do ganho
+heranca_eua:
+  limite_usd: 60000            # bens situados nos EUA de quem não mora lá (formulário 706-NA)
+  aviso: 0.7                   # avisa a partir desta fração do limite

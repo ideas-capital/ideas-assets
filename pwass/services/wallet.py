@@ -150,6 +150,17 @@ def curves(snap: dict) -> pd.DataFrame:
     return P.history_curve(ops, closes, fx, sp)
 
 
+def flows(ops: list[dict]) -> list[tuple[str, float]]:
+    """Dinheiro que entrou (negativo) e saiu (positivo) da carteira, em reais, por data."""
+    out = []
+    for o in ops:
+        q, px, tx, fx = o["quantidade"], o["preco"], o["taxas"] or 0, o["cambio"] or 1.0
+        v = {"COMPRA": -(q * px + tx), "VENDA": q * px - tx, "PROVENTO": (q * px if q else px) - tx}.get(o["tipo"])
+        if v is not None:
+            out.append((o["data"], v * fx))
+    return out
+
+
 def closes_brl(snap: dict) -> dict[str, pd.Series]:
     out = {}
     for s, h in snap["hist"].items():

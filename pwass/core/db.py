@@ -79,6 +79,12 @@ MIGRATIONS: list[str] = [
         nome TEXT PRIMARY KEY, ultima TEXT, status TEXT, detalhe TEXT, duracao_s REAL);
     CREATE TABLE logs(id INTEGER PRIMARY KEY, criado TEXT NOT NULL, nivel TEXT NOT NULL, origem TEXT NOT NULL, mensagem TEXT NOT NULL);
     """,
+    # 2: plano de alocação (uma linha por versão) e saldos fora da bolsa
+    """
+    CREATE TABLE politica(id INTEGER PRIMARY KEY, criado TEXT NOT NULL, nota TEXT, dados TEXT NOT NULL);
+    CREATE TABLE saldos(id INTEGER PRIMARY KEY, nome TEXT NOT NULL UNIQUE, classe TEXT NOT NULL, valor_brl REAL NOT NULL CHECK(valor_brl >= 0),
+        reserva INTEGER NOT NULL DEFAULT 0, atualizado TEXT NOT NULL);
+    """,
 ]
 
 _init_lock = threading.Lock()
@@ -192,7 +198,7 @@ def cache_put(key: str, value, source: str = "") -> None:
 
 
 # ------------------------------------------------------------------ backup
-PESSOAIS = ("operacoes", "patrimonio", "metas", "alertas", "alertas_hist", "monitor", "config", "analises")
+PESSOAIS = ("operacoes", "patrimonio", "metas", "alertas", "alertas_hist", "monitor", "config", "analises", "politica", "saldos")
 
 
 def backup(dest: Path | None = None, label: str = "manual") -> Path:

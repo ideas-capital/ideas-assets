@@ -213,9 +213,9 @@ def test_compra_so_com_tudo_alinhado():
     assert decision.decide(ctx())["decisao"] == "COMPRA"
 
 
-def test_estrategia_experimental_limita_a_parcial_e_reprovada_nao_compra():
+def test_estrategia_experimental_e_reprovada_nao_compram():
     d = decision.decide(ctx(validacao={"A": "EXPERIMENTAL", "B": "EXPERIMENTAL"}))
-    assert d["decisao"] == "COMPRA PARCIAL" and d["ressalvas"]
+    assert d["decisao"] == "AGUARDAR" and d["observacao"]
     d = decision.decide(ctx(validacao={"A": "REPROVADA", "B": "EXPERIMENTAL"}))
     assert d["decisao"] == "AGUARDAR" and any("reprovada" in c for c in d["conflitos"])
 

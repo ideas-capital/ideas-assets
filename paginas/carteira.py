@@ -1,4 +1,4 @@
-"""Carteira: posições, desempenho, risco, simulação de aportes, operações e metas."""
+"""Carteira: posições, desempenho, risco, simulação de aportes, lançamentos e imposto."""
 from datetime import date
 
 import pandas as pd
@@ -6,10 +6,10 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from pwass.core import db
-from pwass.data import assets, history
+from pwass.data import assets, history, macro
 from pwass.engine import portfolio as P
 from pwass.engine.risk import DEFAULT_LIMITS
-from pwass.services import wallet
+from pwass.services import fiscal, wallet
 from pwass.ui import charts, kit, theme
 from pwass.ui.kit import esc, money, num, pct
 
@@ -23,7 +23,7 @@ with st.spinner("Atualizando posições..."):
 df, T = S["tabela"], S["totais"]
 for k, e in S["erros"].items():
     st.warning(f"{k}: {e}")
-names = ["Posições", "Desempenho", "Risco", "Simular aportes", "Lançamentos", "Metas"]
+names = ["Posições", "Desempenho", "Risco", "Simular aportes", "Lançamentos", "Imposto"]
 tabs = st.tabs(names, default="Lançamentos" if pre or not S["ops"] else "Posições")
 lim = {**DEFAULT_LIMITS, **db.get_config("limites", {})}
 
@@ -109,7 +109,19 @@ with tabs[1]:
         f.update_yaxes(tickformat=".0%")
         st.plotly_chart(f, width="stretch")
         kit.grid([("Rentabilidade da cota", theme.colored_pct(c["cota"].iloc[-1] - 1), "desde o início"), ("Queda atual", pct(c["drawdown"].iloc[-1]), ""), ("Pior queda", pct(c["drawdown"].min()), "")])
-        kit.source("Curva reconstruída com os fechamentos diários e os seus lançamentos.")
+        fl = wallet.flows(S["ops"])
+        dias = (pd.Timestamp.today().normalize() - pd.Timestamp(fl[0][0])).days
+        r = P.xirr([*fl, (str(date.today()), T["valor"])])
+        if r is not None and not T["sem_preco"]:
+            kit.section("Rendimento do seu dinheiro", "considera quando você aportou")
+            it = [("Seu dinheiro rendeu", theme.colored_pct(r if dias >= 365 else (1 + r) ** (dias / 365) - 1), "ao ano" if dias >= 365 else f"em {dias} dias"), ("Carteira hoje", money(T["valor"]), "")]
+            try:
+                cdi = P.same_flows(fl, macro.cash_index("BRL"))
+                it.append(("Os mesmos aportes no CDI", money(cdi), f"{money(abs(T['valor'] - cdi))} a {'menos' if cdi < T['valor'] else 'mais'} que a carteira, antes de imposto"))
+            except Exception:  # noqa: BLE001 — sem o CDI, o resto da aba continua valendo
+                it.append(("Os mesmos aportes no CDI", "—", "Banco Central indisponível"))
+            kit.grid(it)
+        kit.source("A cota mostra como os ativos foram; o rendimento do seu dinheiro também pesa a hora de cada aporte. Curva reconstruída com os fechamentos diários e os seus lançamentos.")
 
 with tabs[2]:
     if len(df) < 2:
@@ -227,19 +239,37 @@ with tabs[4]:
         st.download_button("Exportar lançamentos (CSV)", pd.DataFrame(S["ops"]).to_csv(index=False, sep=";", decimal=",").encode("utf-8-sig"), "lancamentos.csv", "text/csv")
 
 with tabs[5]:
-    st.write("Metas são suas: o app só acompanha o que você cadastrar.")
-    for g in db.query("SELECT * FROM metas ORDER BY prazo"):
-        done = min(T["valor"] / g["valor_brl"], 1) if g["valor_brl"] else 0
-        a, b = st.columns([5, 1], vertical_alignment="center")
-        kit.html(kit.meter(f"{g['nome']} · {money(g['valor_brl'])}" + (f" até {g['prazo'][8:]}/{g['prazo'][5:7]}/{g['prazo'][:4]}" if g["prazo"] else ""), int(done * 100), money(T["valor"]) + " hoje"), a)
-        if b.button("Apagar", key=f"g{g['id']}"):
-            db.execute("DELETE FROM metas WHERE id=?", (g["id"],))
-            st.rerun()
-    with st.form("meta", clear_on_submit=True):
-        a, b, c = st.columns(3)
-        nm, vl, pz = a.text_input("Meta"), b.number_input("Valor em R$", min_value=0.0, step=1000.0), c.date_input("Prazo", value=None, format="DD/MM/YYYY")
-        if st.form_submit_button("Adicionar meta"):
-            if nm.strip() and vl > 0:
-                db.execute("INSERT INTO metas(nome,valor_brl,prazo) VALUES(?,?,?)", (nm.strip()[:80], vl, str(pz) if pz else None))
-                st.rerun()
-            st.error("Informe o nome e um valor maior que zero.")
+    if not S["ops"]:
+        kit.empty("Com lançamentos na carteira, aqui aparecem a isenção do mês, o imposto estimado e os avisos.")
+    else:
+        X, R = fiscal.report(S), fiscal.rules()
+        lim_m = R["b3"]["isencao_acoes_mes"]
+        mes = f"{date.today():%Y-%m}"
+        m = next((x for x in X["b3"] if x["mes"] == mes), None)
+        sold = m["vendas_acoes"] if m else 0.0
+        kit.html(kit.meter(f"Isenção do mês · vendas de ações na B3 até {money(lim_m, d=0)}", int(min(sold / lim_m, 1) * 100), f"{money(sold)} vendidos em {date.today():%m/%Y}"))
+        kit.source("Passou do limite, o imposto vale para o lucro do mês inteiro. A isenção é só para ações: ETF, BDR e FII pagam sempre que há lucro. Some as vendas de outras corretoras.")
+        if X["b3"]:
+            kit.section("Vendas na B3", "imposto estimado por mês")
+            kit.html(theme.table([("Mês", ""), ("Vendas de ações", "r"), ("Lucro", "r"), ("Isento", "r"), ("Imposto", "r"), ("Prejuízo a compensar", "r")],
+                                 [[f"{x['mes'][5:]}/{x['mes'][:4]}", money(x["vendas_acoes"]), money(x["ganho"]), money(x["isento"]), f"<b>{money(x['imposto'])}</b>", money(x["prejuizo"] + x["prejuizo_fii"])] for x in reversed(X["b3"])], scroll=False))
+            kit.source(f"DARF código {R['b3']['darf']}, até o último dia útil do mês seguinte ao da venda. O imposto já retido pela corretora não foi descontado.")
+            out = sorted({s for x in X["b3"] for s in x["day_trade"]})
+            if out:
+                kit.bullets([f"Compra e venda no mesmo dia em {', '.join(out)}: se for day trade, a alíquota é 20%, sem isenção. Ficou fora da conta."], "warn")
+            out = sorted({s for x in X["b3"] for s in x["fora"]})
+            if out:
+                kit.bullets([f"{', '.join(out)}: regra de imposto própria, fora da conta."], "warn")
+        if X["exterior"]:
+            kit.section("Exterior", "apuração anual, na declaração")
+            kit.html(theme.table([("Ano", ""), ("Lucro das vendas", "r"), ("Proventos", "r"), ("Retido lá fora", "r"), ("Imposto", "r")],
+                                 [[y, money(x["ganhos"]), money(x["proventos"]), money(x["retido"]), f"<b>{money(x['imposto'])}</b>"] for y, x in sorted(X["exterior"].items(), reverse=True)], scroll=False))
+            kit.source("15% sobre o lucro em reais, com a alta do dólar dentro dele. O câmbio usado é o que você lançou; o oficial é o PTAX.")
+        h = X["heranca"]
+        if h:
+            kit.section("Imposto de herança americano")
+            kit.rows([("Ações e ETFs guardados nos EUA", money(h["valor"], "USD")), ("Limite para quem não mora lá", money(h["limite"], "USD", 0))])
+            if h["nivel"] != "ok":
+                kit.bullets(["Acima do limite, a família pode ter de pagar até 40% aos EUA sobre o que você tem lá." if h["nivel"] == "acima" else "Você está perto do limite a partir do qual a família pode ter de pagar imposto aos EUA.",
+                             "BDRs e ETFs brasileiros como o IVVB11 não ficam guardados nos EUA. Confirme o caminho com um contador ou advogado."], "warn")
+        kit.source(f"Estimativa para você se organizar, não é apuração oficial. Regras conferidas em {date.fromisoformat(R['conferido_em']):%d/%m/%Y}." + (" Cripto tem regra própria e ficou fora." if X["cripto"] else ""))

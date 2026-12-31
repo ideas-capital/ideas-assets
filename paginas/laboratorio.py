@@ -38,7 +38,7 @@ with t1:
             else:
                 body.append([esc(kit.GRUPO[g]), f"{sid}. {esc(cfg[sid]['nome'])}", badge("Não testada", "mute"), *["—"] * 5])
     kit.html(theme.table([("Mercado", ""), ("Estratégia", ""), ("Situação", ""), ("Operações", "r"), ("Acerto", "r"), ("Profit factor", "r"), ("Expectativa", "r"), ("Testes aprovados", "r")], body, scroll=False))
-    kit.source("Números fora da amostra, já com custos. Estratégia experimental gera no máximo COMPRA PARCIAL; reprovada não gera compra.")
+    kit.source("Números fora da amostra, já com custos. Só estratégia validada gera compra. O sinal das outras fica em observação, como operação de papel, e o resultado aparece em Histórico.")
     if st.button("Refazer a validação completa", help="Baixa o histórico do universo e leva de 2 a 5 minutos."):
         with kit.progress("Preparando") as p:
             ok, msg = scheduler.run("validacao", progress=p)
@@ -63,8 +63,12 @@ with t1:
         with b:
             kit.section("Carteira com todos os ativos", "fora da amostra")
             M = [("Retorno acumulado", "retorno"), ("Retorno ao ano", "cagr"), ("Sharpe", "sharpe"), ("Sortino", "sortino"), ("Pior queda", "drawdown")]
-            kit.html(theme.table([("", ""), ("Estratégia", "r"), ("Comprar e segurar", "r")], [[n, *[(num if k in ("sharpe", "sortino") else pct)(v[w][k]) for w in ("carteira_fora", "bh_fora")]] for n, k in M], scroll=False))
-            kit.source(f"Fatias iguais em {len(v['ativos'])} ativos; posicionada {pct(v['exposicao_fora'], 0, False)} do tempo, com o resto em caixa sem render.")
+            kit.html(theme.table([("", ""), ("Estratégia", "r"), ("Mesma exposição", "r"), ("Comprar e segurar", "r")], [[n, *[(num if k in ("sharpe", "sortino") else pct)(v[w][k]) for w in ("carteira_fora", "mesma_exposicao", "bh_fora")]] for n, k in M], scroll=False))
+            kit.source(f"Fatias iguais em {len(v['ativos'])} ativos; posicionada {pct(v['exposicao_fora'], 0, False)} do tempo, com o resto rendendo juro ({pct(v['juro_fora'], 1, False)} ao ano no período). “Mesma exposição” deixa essa parte sempre investida nos mesmos ativos, sem escolher a hora.")
+            x = v["extras"]
+            kit.section("Risco das operações")
+            kit.rows([("Média das 5% piores", f"{num(x['cvar_r'])} R"), ("Maior sequência de perdas", str(x["seq_perdas"])), ("Ganho que vem das 10% melhores", pct(x["concentracao"], 0, False)),
+                      ("Expectativa provável (90%)", f"{num(v['faixa_expectativa'][0])} a {num(v['faixa_expectativa'][1])} R")])
             m = v["monte_carlo"]
             if m.get("n"):
                 kit.section("Monte Carlo", f"{m['n']} sorteios, 1% de risco por operação")

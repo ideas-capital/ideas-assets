@@ -1,7 +1,11 @@
 # Limitações conhecidas
 
 **Estratégias**
-- Nenhuma está validada (ver `ESTRATEGIAS.md`). COMPRA cheia não aparece enquanto isso não mudar.
+- Nenhuma está validada (ver `ESTRATEGIAS.md`). Nenhuma compra aparece enquanto isso não mudar: o sinal fica em observação.
+- Imposto é estimativa: não desconta o retido pela corretora, não calcula day trade, cripto, FI-Infra nem ETF de renda fixa, e só enxerga o que foi lançado aqui.
+- Saldos fora da bolsa são digitados por você; não rendem sozinhos no app.
+- Os cenários de crise são choques redondos, não previsão.
+- O placar de acertos precisa de meses de uso: abaixo de 30 casos não prova nada.
 - O universo são empresas relevantes hoje: há viés de sobrevivência. O resultado real tende a ser pior.
 - Operações de ativos diferentes ocorrem ao mesmo tempo e são correlacionadas: o Monte Carlo subestima o risco.
 - Backtest só no diário. 4 h e 1 h ajudam na leitura do momento, não geram sinal.

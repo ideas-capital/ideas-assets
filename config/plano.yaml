@@ -1,0 +1,12 @@
+# Classes do plano e como cada ativo é encaixado. Ativo fora das listas segue a regra geral em services/plano.py.
+etf_renda_fixa_br: [LFTS11, LFTB11, FIXA11, IRFM11, IMAB11, B5P211, IB5M11, IMBB11, PACB11, NTNS11, DEBB11, AUPO11]
+etf_renda_fixa_usd: [SGOV, BIL, SHV, SHY, IEF, TLT, VGSH, VGIT, SCHO, SCHP, TIP, VTIP, AGG, BND, LQD, HYG, USFR, TFLO, GOVT, BNDX, VCSH, BSV]
+etf_cripto: [HASH11, BITH11, ETHE11, QBTC11, QETH11, IBIT, FBTC, GBTC, ETHA]
+
+# Choques hipotéticos, em números redondos, inspirados em crises passadas. Não são previsão.
+# Cada classe cai o percentual indicado na própria moeda; "dolar" é a variação do dólar em reais.
+estresse:
+  Crise global, como em 2008: {Ações brasileiras: -0.50, FIIs: -0.30, Exterior: -0.50, Cripto: -0.70, Renda fixa no Brasil: 0.0, Renda fixa em dólar: 0.0, dolar: 0.40}
+  Crise só no Brasil, como em 2015: {Ações brasileiras: -0.35, FIIs: -0.25, Exterior: 0.0, Cripto: 0.0, Renda fixa no Brasil: -0.05, Renda fixa em dólar: 0.0, dolar: 0.45}
+  Juro sobe no mundo, como em 2022: {Ações brasileiras: -0.10, FIIs: -0.10, Exterior: -0.25, Cripto: -0.65, Renda fixa no Brasil: -0.03, Renda fixa em dólar: -0.10, dolar: 0.0}
+  Dólar cai 20%: {Ações brasileiras: 0.0, FIIs: 0.0, Exterior: 0.0, Cripto: 0.0, Renda fixa no Brasil: 0.0, Renda fixa em dólar: 0.0, dolar: -0.20}

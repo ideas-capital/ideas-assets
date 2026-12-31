@@ -103,11 +103,11 @@ def run_radar(group: str, progress=None) -> str:
 def run_validation(progress=None) -> str:
     """Repete a bateria de validação das estratégias A e B nos três grupos."""
     from pwass.data import assets as A
-    from pwass.data import history
+    from pwass.data import history, macro
     from pwass.engine import quant, validation
     cfg, out = quant.config(), []
     jobs = [(g, s) for g in A.config()["validacao"] for s in ("A", "B")]
-    data = {}
+    data, cash = {}, {}
     for i, (g, sid) in enumerate(jobs):
         say = (lambda p, t, i=i, g=g, sid=sid: progress((i + p) / len(jobs), f"Estratégia {sid}, {g}: {t}")) if progress else None
         if g not in data:
@@ -117,7 +117,10 @@ def run_validation(progress=None) -> str:
                     data[g][t] = history.get(t).closed
                 except Exception as e:  # noqa: BLE001
                     log.error("validação", f"{t}: {e}")
-        r = validation.validate(data[g], sid, g, cfg, 365 if g == "cripto" else 252, progress=say)
+        cur = "BRL" if g == "acoes_br" else "USD"
+        if cur not in cash:
+            cash[cur] = macro.cash_index(cur)  # sem o juro não há comparação justa: a tarefa falha e avisa
+        r = validation.validate(data[g], sid, g, cfg, 365 if g == "cripto" else 252, progress=say, cash=cash[cur])
         db.execute("INSERT INTO backtests(criado,estrategia,grupo,parametros,situacao,resultado) VALUES(?,?,?,?,?,?)",
                    (db.now(), sid, g, db.dumps(cfg[sid]), r["situacao"], db.dumps(r)))
         out.append(f"{sid}/{g}: {r['situacao'].lower()}")
@@ -130,7 +133,7 @@ def run_maintenance() -> str:
     db.rotate_backups(10)
     lim = (datetime.now(timezone.utc) - timedelta(days=45)).isoformat()
     with db.connect() as con:
-        n = con.execute("DELETE FROM cache WHERE criado<? AND chave NOT IN ('b3_catalogo','macro_br','tesouro_direto','us10y')", (lim,)).rowcount
+        n = con.execute("DELETE FROM cache WHERE criado<? AND chave NOT IN ('b3_catalogo','macro_br','tesouro_direto','us10y','caixa_BRL','caixa_USD')", (lim,)).rowcount
         con.execute("DELETE FROM backtests WHERE id NOT IN (SELECT id FROM backtests ORDER BY id DESC LIMIT 60)")
     log.trim()
     with db.connect() as con:

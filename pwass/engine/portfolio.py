@@ -139,6 +139,29 @@ def history_curve(ops: list[dict], closes: dict[str, pd.Series], fx: dict[str, p
     return pd.DataFrame({"valor": val, "aportes": flow.cumsum(), "cota": cota, "drawdown": cota / cota.cummax() - 1})
 
 
+def xirr(flows: list[tuple[str, float]]) -> float | None:
+    """Taxa anual que iguala os fluxos (retorno ponderado pelo dinheiro). Aporte é negativo; resgate e valor final, positivos."""
+    if not flows:
+        return None
+    t0 = min(pd.Timestamp(d) for d, _ in flows)
+    f = [((pd.Timestamp(d) - t0).days / 365.0, float(v)) for d, v in flows]
+    if max(t for t, _ in f) <= 0 or not (any(v > 0 for _, v in f) and any(v < 0 for _, v in f)):
+        return None
+    npv = lambda r: sum(v / (1 + r) ** t for t, v in f)  # noqa: E731
+    lo, hi = -0.9999, 100.0
+    if npv(lo) * npv(hi) > 0:
+        return None
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if npv(lo) * npv(mid) > 0 else (lo, mid)
+    return (lo + hi) / 2
+
+
+def same_flows(flows: list[tuple[str, float]], index: pd.Series) -> float:
+    """Quanto valeriam hoje os mesmos aportes e resgates, nas mesmas datas, aplicados em outro índice."""
+    return float(sum(-v * index.iloc[-1] / index.iloc[max(index.index.searchsorted(pd.Timestamp(d), side="right") - 1, 0)] for d, v in flows))
+
+
 def correlation(closes: dict[str, pd.Series], days: int = 252) -> pd.DataFrame:
     """Correlação dos retornos SEMANAIS: evita misturar calendário de bolsa com cripto 24/7."""
     if len(closes) < 2:

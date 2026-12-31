@@ -47,12 +47,14 @@ def _get(url: str, params: dict | None = None, timeout: int = 60, tries: int = 3
     raise RuntimeError("inalcançável")
 
 
-def sgs(sid: int, start: str | None = None, last: int | None = None, timeout: int = 60) -> pd.Series:
+def sgs(sid: int, start: str | None = None, last: int | None = None, timeout: int = 60, end: str | None = None) -> pd.Series:
     """Série do SGS. Use `last` para os N últimos valores ou `start` (dd/mm/aaaa)."""
     url = SGS_URL.format(sid=sid) + (f"/ultimos/{last}" if last else "")
     params = {"formato": "json"}
     if start and not last:
         params["dataInicial"] = start
+        if end:
+            params["dataFinal"] = end
     r = _get(url, params, timeout)
     if last and (r.status_code == 304 or not r.content):
         # o servidor do BCB às vezes responde 304 vazio para /ultimos/1; pedir um a mais contorna

@@ -159,7 +159,7 @@ def narrative(d: dict, num, pct) -> list[tuple[str, str]]:
     elif f:
         out.append(("O preço está atrativo?", (f"Pelo ciclo, {f['leitura']} (medida experimental). " if f.get("leitura") else "") + f.get("motivo", "")))
     out.append(("Vale a pena esperar?", {"COMPRA": "O critério foi atendido; esperar só faz sentido se o preço abrir longe da entrada.", "COMPRA PARCIAL": "Entrar com parte e esperar o resto confirmar é o caminho mais prudente.",
-                                         "AGUARDAR": "Sim. Sem gatilho, esperar não custa nada e evita entrar cedo demais.", "NÃO COMPRAR": "Sim. A relação entre risco e retorno não compensa agora."}[d["decisao"]]))
+                                         "AGUARDAR": "Sim. O sinal está só em observação; para aportar, siga o seu plano." if d.get("observacao") else "Sim. Sem gatilho, esperar não custa nada e evita entrar cedo demais.", "NÃO COMPRAR": "Sim. A relação entre risco e retorno não compensa agora."}[d["decisao"]]))
     if d["invalidacao"]:
         out.append(("O que invalidaria a análise", " ".join(d["invalidacao"])))
     return out

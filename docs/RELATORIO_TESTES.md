@@ -14,7 +14,7 @@
 | Backtest | Operações calculadas à mão: parcial, stop antes do alvo, gap, provento, custo, imposto |
 | Validação | Preço aleatório não pode sair “validado” |
 | Preço justo | Perpetuidade conferida à mão; sem dados não há preço; banco sem DCF; cripto sem preço justo |
-| Decisão | Cada bloqueio vence o sinal; experimental só parcial; reprovada não compra |
+| Decisão | Cada bloqueio vence o sinal; experimental fica em observação; reprovada não compra |
 | Risco e carteira | Tamanho, limites, custo médio, desdobramento, câmbio, cota |
 | Alertas e agenda | Dispara uma vez, explica, horário de pregão, trava contra execução dupla |
 | Privacidade | Chaves fora do log; carteira fora do que vai para a IA |
@@ -44,6 +44,15 @@
 | Formulários 4: INTC, PFE, AAPL, UNH | 116 lidos, sem erro |
 | Varredura dos EUA com os defensivos (23 ativos) | Sem erro |
 | Telas novas em navegador, claro, escuro e celular | Sem exceção |
+
+## v7 com dados reais (31/12/2026)
+
+| Teste | Resultado |
+|---|---|
+| Validação das 6 combinações, 56 ativos, com juro real no caixa | Nenhuma validada; ver ESTRATEGIAS.md |
+| CDI de 2010 a 2026 (BCB) e T-Bill de 3 meses (FRED) | R$ 1 virou R$ 5,01; US$ 1 virou US$ 1,30 |
+| Contas à mão: aporte, rendimento do dinheiro, isenção, exterior, herança | Conferem |
+| 10 telas com carteira fictícia, claro, escuro e celular | Sem exceção |
 
 ## Problemas encontrados pelos testes e corrigidos
 

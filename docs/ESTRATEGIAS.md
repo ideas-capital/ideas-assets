@@ -37,17 +37,25 @@ Entra no rompimento de uma consolidação.
 
 Dados desde 2010 (cripto desde 2017), 24 ações por país e 8 criptomoedas. Os 40% finais são a amostra de fora.
 
-| Mercado | Estratégia | Situação | Operações | Acerto | Profit factor | Expectativa | Testes |
-|---|---|---|---|---|---|---|---|
-| Brasil | A | Experimental | 363 | 43% | 1,12 | +0,07 R | 4 de 7 |
-| Brasil | B | Experimental | 119 | 42% | 1,20 | +0,12 R | 5 de 7 |
-| EUA | A | Experimental | 505 | 50% | 1,39 | +0,21 R | 6 de 7 |
-| EUA | B | Experimental | 110 | 49% | 1,42 | +0,23 R | 6 de 7 |
-| Cripto | A | **Reprovada** | 116 | 34% | 0,79 | −0,13 R | 1 de 7 |
-| Cripto | B | Experimental | 45 | 49% | 1,52 | +0,28 R | 4 de 7 |
+Rodada de 31/12/2026, protocolo 2, com os mesmos parâmetros de antes:
 
-**Nenhuma foi validada.** Nos EUA as duas dão resultado positivo, mas não superam com folga entradas sorteadas dentro da mesma tendência: boa parte do ganho vem da alta do mercado, não do gatilho. E, no mesmo período, comprar e segurar rendeu mais em todos os grupos, com quedas bem maiores.
+| Mercado | Estratégia | Situação | Operações | Profit factor | Expectativa | Rendeu ao ano | Mesma exposição | Testes |
+|---|---|---|---|---|---|---|---|---|
+| Brasil | A | Experimental | 363 | 1,12 | +0,07 R | 10,6% | 11,2% | 4 de 8 |
+| Brasil | B | Experimental | 119 | 1,20 | +0,12 R | 10,4% | 10,6% | 5 de 8 |
+| EUA | A | Experimental | 505 | 1,39 | +0,21 R | 5,7% | 7,5% | 6 de 8 |
+| EUA | B | Experimental | 110 | 1,42 | +0,23 R | 3,7% | 3,8% | 5 de 8 |
+| Cripto | A | **Reprovada** | 117 | 0,86 | −0,09 R | −6,6% | 7,8% | 1 de 8 |
+| Cripto | B | Experimental | 44 | 1,59 | +0,31 R | 6,8% | 5,3% | 5 de 8 |
 
-Os sete testes: mínimo de 80 operações, profit factor de 1,15, expectativa positiva com 95% de confiança, walk-forward positivo, 70% das combinações de parâmetros positivas, sobrevivência a custos em dobro e superar 95% das entradas aleatórias.
+**Nenhuma foi validada.** Em cinco dos seis casos, deixar a mesma fatia sempre investida nos mesmos ativos, com o resto no juro, rendeu mais do que escolher a hora de entrar. A exceção, a B em cripto, tem só 44 operações: não prova nada. No Brasil o CDI rendeu 10,4% ao ano no período, quase o mesmo que as estratégias.
 
-Efeito prático: estratégia experimental gera no máximo COMPRA PARCIAL; reprovada não gera compra. Mudar um parâmetro volta a estratégia para “não testada” até rodar a validação.
+Os oito testes: mínimo de 80 operações, profit factor de 1,15, expectativa positiva com 95% de confiança, walk-forward positivo, 70% das combinações de parâmetros positivas, sobrevivência a custos em dobro, superar 95% das entradas aleatórias e render mais que a mesma exposição sem estratégia.
+
+O que mudou no protocolo 2:
+
+- O dinheiro parado rende CDI (Brasil) ou T-Bill de 3 meses (EUA e cripto). Antes rendia zero, o que punia a estratégia.
+- A margem de confiança sorteia meses inteiros, porque operações da mesma época andam juntas. Ficou mais larga e mais honesta.
+- Entrou o oitavo teste. Resultado do protocolo antigo guardado no banco deixou de valer.
+
+Efeito prático: só estratégia validada gera compra. O sinal das outras fica em observação, como operação de papel, e o placar aparece em Histórico > Acertos do app. Mudar um parâmetro volta a estratégia para “não testada” até rodar a validação.

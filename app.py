@@ -27,15 +27,17 @@ theme.inject()
 MENU = {
     "": [
         ("paginas/painel.py", "Dashboard", ":material/dashboard:"),
+        ("paginas/plano.py", "Plano", ":material/flag:"),
+        ("paginas/carteira.py", "Carteira", ":material/account_balance_wallet:"),
         ("paginas/analisar.py", "Analisar ativo", ":material/query_stats:"),
         ("paginas/oportunidades.py", "Radar", ":material/radar:"),
-        ("paginas/laboratorio.py", "Estratégias", ":material/science:"),
-        ("paginas/carteira.py", "Carteira", ":material/account_balance_wallet:"),
         ("paginas/calculadora.py", "Calculadora", ":material/calculate:"),
+        ("paginas/laboratorio.py", "Estratégias", ":material/science:"),
         ("paginas/historico.py", "Histórico", ":material/history:"),
+        ("paginas/guia.py", "Guia", ":material/menu_book:"),
         ("paginas/configuracoes.py", "Configurações", ":material/settings:"),
     ],
-    "Mais ferramentas": [
+    "Ferramentas antigas": [
         ("paginas/terminal.py", "Laboratório de swing (EUA)", ":material/candlestick_chart:"),
         ("paginas/radar_ativos.py", "Semáforo e renda fixa", ":material/traffic:"),
         ("paginas/estrategias.py", "Carteiras-modelo", ":material/pie_chart:"),
@@ -43,7 +45,6 @@ MENU = {
         ("paginas/radar.py", "Minhas zonas de preço", ":material/my_location:"),
         ("paginas/ativo.py", "Raio-X com debate de IA", ":material/forum:"),
         ("paginas/analista.py", "Analista de documentos", ":material/description:"),
-        ("paginas/guia.py", "Guia", ":material/menu_book:"),
     ],
 }
 pages = {sec: [st.Page(f, title=t, icon=i, default=(f == "paginas/painel.py")) for f, t, i in items] for sec, items in MENU.items()}
@@ -54,10 +55,11 @@ with st.sidebar:
     n = alerts.unread()
     for p in pages[""]:
         st.page_link(p, label=f"{p.title} · {n} alerta{'s' if n > 1 else ''}" if n and p.title == "Radar" else p.title)
-    old = nav.url_path in {p.url_path for p in pages["Mais ferramentas"]}
-    with st.expander("Mais ferramentas", expanded=old):
-        for p in pages["Mais ferramentas"]:
-            st.page_link(p)
+    old = nav.url_path in {p.url_path for p in pages["Ferramentas antigas"]}
+    if old or db.get_config("ferramentas_antigas", False):  # ficam guardadas; ligam em Configurações
+        with st.expander("Ferramentas antigas", expanded=old):
+            for p in pages["Ferramentas antigas"]:
+                st.page_link(p)
     if nav.title.startswith("Laboratório"):
         sw = cache.config("swing")
         st.html('<div class="ic-sec">Regra em uso no laboratório</div>')

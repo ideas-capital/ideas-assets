@@ -163,6 +163,25 @@ def us_yields() -> tuple[dict, str, bool]:
     return cached("treasuries", 12, run, "fred")
 
 
+def cash_index(currency: str) -> pd.Series:
+    """Dinheiro parado rendendo juro desde 2010: CDI diário (BRL) ou T-Bill de 3 meses (USD). Índice que começa em 1."""
+    def run():
+        if currency == "BRL":
+            # séries diárias do BCB aceitam no máximo 10 anos por consulta
+            y, parts = datetime.now().year, []
+            for a in range(2010, y + 1, 8):
+                b = min(a + 7, y)
+                parts.append(BCB_.call(lambda a=a, b=b: brasil.sgs(12, start=f"01/01/{a}", end=f"31/12/{b}")))
+            r = pd.concat(parts) / 100
+        else:
+            t = FRED.call(lambda: fred.series("DGS3MO", timeout=30))["2010-01-01":].dropna() / 100
+            r = (1 + t.shift(1).bfill()) ** (t.index.to_series().diff().dt.days.fillna(0) / 365) - 1
+        x = (1 + r).cumprod()
+        return {"i": [f"{d:%Y-%m-%d}" for d in x.index], "v": [round(float(v), 8) for v in x]}
+    v = cached(f"caixa_{currency}", 24, run, "bcb" if currency == "BRL" else "fred")[0]
+    return pd.Series(v["v"], pd.to_datetime(v["i"]), dtype=float)
+
+
 def usdbrl() -> tuple[float, str]:
     """Dólar para converter a carteira: Yahoo; reserva PTAX."""
     from pwass.data import history

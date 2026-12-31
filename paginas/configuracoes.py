@@ -124,6 +124,11 @@ with t[4]:
             st.cache_data.clear()
             st.session_state.pop("_an", None)
             st.success("Cache limpo.")
+    kit.section("Ferramentas antigas")
+    on = st.toggle("Mostrar no menu", db.get_config("ferramentas_antigas", False), help="Laboratório de swing, semáforo, carteiras-modelo, ranking, zonas de preço, debate de IA e analista de documentos.")
+    if on != db.get_config("ferramentas_antigas", False):
+        db.set_config("ferramentas_antigas", on)
+        st.rerun()
     kit.section("Logs")
     only = st.toggle("Só erros")
     ls = [x for x in log.recent(300) if not only or x["nivel"] == "ERRO"]
